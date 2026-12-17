@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/* Token lấy từ brand-lock.md (PROVISIONAL, nguồn: CSS production phuckhanh.digital). Không thêm màu mới. */
+@theme {
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
+  --color-canvas: #09090b;
+  --color-surface: #111113;
+  --color-elevated: #18181b;
+  --color-line: #ffffff14;
+  --color-line-strong: #ffffff29;
+  --color-line-accent: #e9be5759;
+  --color-fg: #fafafa;
+  --color-ivory: #f8ecde;
+  --color-fg-2: #a1a1aa;
+  --color-fg-3: #8e8e98;
+  --color-accent: #e9be57;
+  --color-accent-hover: #f2ce72;
+  --color-accent-muted: #e9be5724;
+  /* Alias, không phải màu mới: chữ trên nền accent (dark: canvas 11.34:1, light: surface 4.92:1). */
+  --color-on-accent: #09090b;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --color-canvas: #f4f3ee;
+  --color-surface: #fff;
+  --color-elevated: #e8e5dd;
+  --color-line: #18181b24;
+  --color-line-strong: #18181b47;
+  --color-line-accent: #a162076b;
+  --color-fg: #111113;
+  --color-ivory: #78350f;
+  --color-fg-2: #3f3f46;
+  --color-fg-3: #52525b;
+  /* Accent light chỉ đạt 4.43:1 trên canvas: chỉ dùng cho chữ lớn hoặc trên surface (brand-lock.md). */
+  --color-accent: #a16207;
+  --color-accent-hover: #854d0e;
+  --color-accent-muted: #a1620721;
+  --color-on-accent: #fff;
+}
+
+html { color-scheme: dark; background: var(--color-canvas); }
+body { background: var(--color-canvas); color: var(--color-fg); }
+
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

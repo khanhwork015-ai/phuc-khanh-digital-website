@@ -7,7 +7,7 @@ Site production phuckhanh.digital chạy Next.js App Router + Tailwind v4.3.5, s
 
 ## Quyết định
 1. Dự án Next.js độc lập ở **thư mục gốc repo** này, cùng stack với production để có thể gộp route/component sau.
-2. Phiên bản (npm registry 2026-12-17, pin chính xác trong lockfile): next 16.5.3, react 19.3.1, tailwindcss 4.3.5 (trùng production), TypeScript strict, zod 4.6.7, libphonenumber-js 1.13.19. Node 26 LTS. Package manager: pnpm.
+2. Phiên bản (npm registry 2026-12-17, pin chính xác trong lockfile): next 16.5.3, react 19.3.1, tailwindcss 4.3.5 (trùng production), TypeScript strict, zod 4.6.7, libphonenumber-js 1.13.19. Node ≥ 22 (CI dùng 22; Node 26 LTS khi hosting hỗ trợ). Package manager: pnpm 10.
 3. i18n: route tĩnh `/thiet-ke-website` và `/en/web-design` + dictionary `messages/{vi,en}.ts` (không thêm next-intl ở V1 vì chỉ 2 route; ít dependency).
 4. Motion: CSS + GSAP 3.15 (lazy). 3D: three 0.187 + @react-three/fiber 9.8 (dynamic import, poster fallback). Hai mục này làm ở ticket riêng sau G2.
 5. Lead API: `POST /api/leads` (Route Handler) theo `api-contract-leads.md`. Lưu trữ qua interface `LeadRepository`:
