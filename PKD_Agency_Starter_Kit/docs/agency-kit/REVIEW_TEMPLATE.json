@@ -1,0 +1,18 @@
+{
+  "candidate_sha": "",
+  "artifact_manifest_hash": null,
+  "reviewer_role": "",
+  "model_actual": "",
+  "session_id": "",
+  "decision": "BLOCKED",
+  "checks": [
+    {
+      "id": "",
+      "result": "NOT_RUN",
+      "evidence": ""
+    }
+  ],
+  "blockers": [],
+  "exceptions": [],
+  "timestamp": ""
+}
