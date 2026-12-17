@@ -9,3 +9,7 @@
 | DEC-005 | 2026-12-17 | Brand-lock tạm lấy từ CSS production (`brand-lock.md`), trạng thái PROVISIONAL tới khi có token nguồn | PM theo DEC-003 | brand-lock.md |
 
 Ghi chú quản trị: DEC-003 là uỷ quyền vận hành của PO, **không thay** cho 4 review độc lập + PO duyệt thật ở G5/G6 theo AGENCY_RULES. Release production vẫn cần PO duyệt riêng.
+| DEC-006 | 2026-12-17 | Giá và thời gian: không hiển thị số, "báo giá/lịch theo từng dự án sau khi trao đổi trực tiếp" | PO | Tin nhắn PO |
+| DEC-007 | 2026-12-17 | Logo: dùng 3 file PNG PO gửi (bản trong suốt nền tối/sáng theo theme) | PO | Tin nhắn PO + 3 file đính kèm |
+| DEC-008 | 2026-12-17 | Case khách hàng chưa có → ẩn phần case, giữ 3 cam kết; PO thu thập theo `case-study-checklist.md` | PM theo DEC-003 | PO: "chưa rõ - hướng dẫn tôi" |
+| DEC-009 | 2026-12-17 | Chính sách quyền riêng tư: PM soạn bản nháp theo Luật BVDLCN 2025 + NĐ 356/2025 tại `/chinh-sach-quyen-rieng-tu`, `/en/privacy` (noindex). Cần PO điền mục [ ] và nên nhờ luật sư rà soát | PM theo DEC-003 | PO: "chưa rõ - hướng dẫn tôi" |

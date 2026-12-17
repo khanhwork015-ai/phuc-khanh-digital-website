@@ -127,7 +127,7 @@ export function LeadForm({ f, locale }: { f: Dict["contact"]["form"]; locale: "v
       <div>
         <label className="flex items-start gap-3">
           <input type="checkbox" name="consent" className="mt-1 size-5 accent-accent" aria-invalid={!!fieldErrors.consent} aria-describedby={describedBy("consent")} />
-          <span className="text-sm text-fg-2">{f.consent}</span>
+          <span className="text-sm text-fg-2">{f.consent} <a href={f.privacyHref} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-fg">{f.privacyLink}</a>.</span>
         </label>
         {err("consent")}
       </div>

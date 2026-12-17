@@ -1,4 +1,7 @@
+import Image from "next/image";
 import type { Dict } from "@/messages/types";
+import logoOnDark from "@/public/brand/logo-on-dark.png";
+import logoOnLight from "@/public/brand/logo-on-light.png";
 import { AuditWidget } from "./AuditWidget";
 import { LeadForm } from "./LeadForm";
 import { ThemeToggle } from "./ThemeToggle";
@@ -28,8 +31,11 @@ export function WebDesignPage({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
       </a>
       <header className="sticky top-0 z-40 border-b border-line bg-canvas/90 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 md:px-8">
-          {/* Logo gốc chưa có trong repo (brand-lock.md): tạm dùng chữ, không vẽ lại logo. */}
-          <span className="font-semibold">{d.footer.line}</span>
+          {/* Logo gốc PO cung cấp (brand/original). Bản nền tối/sáng đổi theo theme, không chỉnh sửa logo. */}
+          <a href={locale === "vi" ? "/thiet-ke-website" : "/en/web-design"} className="block">
+            <Image src={logoOnDark} alt={d.logoAlt} priority sizes="88px" className="logo-dark h-14 w-auto" />
+            <Image src={logoOnLight} alt={d.logoAlt} priority sizes="88px" className="logo-light h-14 w-auto" />
+          </a>
           <nav className="flex items-center gap-3" aria-label={d.nav.switchLabel}>
             <a href={d.nav.switchHref} hrefLang={locale === "vi" ? "en" : "vi"} className="rounded-md px-3 py-2 font-mono text-sm text-fg-2 hover:text-fg">
               {d.nav.switchText}
@@ -111,7 +117,7 @@ export function WebDesignPage({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
 
         {/* S07 Trust */}
         <Section id="trust" title={d.trust.title}>
-          <p className="mt-4 max-w-2xl text-fg-3">{d.trust.body}</p>
+          {/* Case khách hàng ẩn cho tới khi có case thật + đồng ý (docs/agency/case-study-checklist.md). */}
           <ul className="mt-8 grid gap-4 md:grid-cols-3">
             {d.trust.points.map((p) => <li key={p} className="rounded-xl border border-line p-5">{p}</li>)}
           </ul>
@@ -152,6 +158,8 @@ export function WebDesignPage({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
             <a href={`tel:${d.footer.phone.replace(/\s/g, "")}`} className="hover:text-fg">{d.footer.phone}</a>
             {" · "}
             <a href={`mailto:${d.footer.email}`} className="hover:text-fg">{d.footer.email}</a>
+            {" · "}
+            <a href={d.footer.privacyHref} className="hover:text-fg">{d.footer.privacy}</a>
           </span>
         </div>
       </footer>

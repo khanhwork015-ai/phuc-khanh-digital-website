@@ -59,14 +59,13 @@ export const en: Dict = {
   },
   trust: {
     title: "Why Phuc Khanh Digital",
-    body: "[NEEDS_APPROVAL] This area will only show real projects and clients with their consent.",
     points: ["You approve each step before we move on", "You own your domain and content", "No promises of Google rankings"],
   },
   faq: {
     title: "FAQ",
     items: [
-      { q: "How much does a website cost?", a: "[NEEDS_APPROVAL] It depends on scope. We quote once we understand what you need." },
-      { q: "How long does it take?", a: "[NEEDS_APPROVAL] It depends on scope and how quickly content is approved; we agree on it in the proposal." },
+      { q: "How much does a website cost?", a: "Every project has a different scope, so we quote individually after talking through your needs directly." },
+      { q: "How long does it take?", a: "It depends on the project scope. We agree on a specific schedule with you when we talk directly." },
       { q: "I only have a Facebook page. Is that OK?", a: "Yes — send the page link or a short description. A website link is optional." },
       { q: "Can I edit the site myself after handover?", a: "You'll be shown how to update basic content and get handover documents." },
     ],
@@ -84,7 +83,9 @@ export const en: Dict = {
       service: "What do you need?",
       serviceOptions: { business: "Business website", landing: "Landing page", catalog: "Product showcase website", unsure: "Not sure yet" },
       message: "Anything else",
-      consent: "I agree that Phuc Khanh Digital may use these details to contact me. [NEEDS_APPROVAL: privacy policy]",
+      consent: "I agree that Phuc Khanh Digital may use these details to contact me, under the",
+      privacyLink: "privacy policy",
+      privacyHref: "/en/privacy",
       submit: "Send",
       submitting: "Sending…",
       success: "We've received your details and will call you back on the number you left.",
@@ -100,5 +101,6 @@ export const en: Dict = {
       },
     },
   },
-  footer: { line: "Phuc Khanh Digital", email: "phuckhanhdigital@gmail.com", phone: "0886 684 778" },
+  footer: { line: "Phuc Khanh Digital", email: "phuckhanhdigital@gmail.com", phone: "0886 684 778", privacy: "Privacy policy", privacyHref: "/en/privacy" },
+  logoAlt: "Phuc Khanh Digital",
 };

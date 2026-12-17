@@ -2,7 +2,13 @@
 
 - Nguồn: CSS đã biên dịch + computed style của https://phuckhanh.digital/ (quan sát 2026-12-17, file `/_next/static/css/998b903082f90d10.css`, Tailwind v4.3.5).
 - Mức tin cậy: ưu tiên thấp nhất theo MASTER_PLAN §02 (chưa có design token nguồn/file:line). Không thêm màu mới khi chưa có CD + PO duyệt.
-- Không vẽ lại logo; dùng file gốc khi có (hiện chỉ biết URL public `/brand/logo-*.svg`, chưa có bản trong repo → **BLOCKED cho FE tới khi PO cung cấp file gốc hoặc cho phép tải bản public**).
+- Logo: PO cung cấp 3 file PNG 1536×1024 ngày 2026-12-17, lưu nguyên bản ở `brand/original/`:
+  - `pkd-logo-original.png` (có nền)
+  - `pkd-logo-transparent-for-dark-bg.png` (nền trong suốt, chữ bạc → dùng cho theme tối)
+  - `pkd-logo-transparent-for-light-bg.png` (nền trong suốt, chữ đen → dùng cho theme sáng)
+  - Bản web `public/brand/logo-on-{dark,light}.png`: chỉ cắt lề trong suốt + thu về 480px, không chỉnh màu/hình.
+  - Chưa có bản SVG vector: logo nhiều chi tiết 3D, ở kích thước nhỏ (header 56px) chữ "PHÚC KHÁNH DIGITAL" khó đọc → cần CD/PO quyết định có làm bản rút gọn (chỉ biểu tượng chuông PK) cho kích thước nhỏ không.
+  - Chưa đối chiếu từng chi tiết với `/brand/logo-mark.svg` đang dùng trên phuckhanh.digital.
 
 ## Token màu (giữ đúng tên biến production)
 

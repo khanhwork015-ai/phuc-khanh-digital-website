@@ -14,7 +14,7 @@ export type Dict = {
   services: { title: string; items: { id: string; name: string; for: string; includes: string[] }[] };
   deliverables: { title: string; items: string[] };
   process: { title: string; steps: { name: string; detail: string }[] };
-  trust: { title: string; body: string; points: string[] };
+  trust: { title: string; points: string[] };
   faq: { title: string; items: { q: string; a: string }[] };
   contact: {
     title: string;
@@ -30,6 +30,8 @@ export type Dict = {
       serviceOptions: Record<"business" | "landing" | "catalog" | "unsure", string>;
       message: string;
       consent: string;
+      privacyLink: string;
+      privacyHref: string;
       submit: string;
       submitting: string;
       success: string;
@@ -37,5 +39,6 @@ export type Dict = {
       optional: string;
     };
   };
-  footer: { line: string; email: string; phone: string };
+  footer: { line: string; email: string; phone: string; privacy: string; privacyHref: string };
+  logoAlt: string;
 };

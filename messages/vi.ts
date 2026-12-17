@@ -60,14 +60,13 @@ export const vi: Dict = {
   },
   trust: {
     title: "Vì sao chọn Phúc Khánh Digital",
-    body: "[NEEDS_APPROVAL] Khu vực này chỉ hiển thị dự án và khách hàng thật khi có sự đồng ý.",
     points: ["Bạn duyệt từng bước trước khi chúng tôi làm tiếp", "Bạn giữ quyền sở hữu tên miền và nội dung", "Không hứa hẹn thứ hạng Google"],
   },
   faq: {
     title: "Câu hỏi thường gặp",
     items: [
-      { q: "Chi phí làm website là bao nhiêu?", a: "[NEEDS_APPROVAL] Chi phí phụ thuộc phạm vi. Chúng tôi báo giá sau khi hiểu nhu cầu của bạn." },
-      { q: "Bao lâu thì xong?", a: "[NEEDS_APPROVAL] Thời gian tuỳ phạm vi và tốc độ duyệt nội dung, sẽ được thống nhất trong đề xuất." },
+      { q: "Chi phí làm website là bao nhiêu?", a: "Mỗi dự án có phạm vi khác nhau, nên chúng tôi báo giá riêng sau khi trao đổi trực tiếp về nhu cầu của bạn." },
+      { q: "Bao lâu thì xong?", a: "Thời gian phụ thuộc phạm vi dự án. Chúng tôi thống nhất lịch cụ thể với bạn khi trao đổi trực tiếp." },
       { q: "Tôi chưa có website, chỉ có fanpage thì sao?", a: "Bạn có thể gửi link fanpage hoặc mô tả ngắn nhu cầu. Link website không bắt buộc." },
       { q: "Sau khi bàn giao tôi có tự sửa được không?", a: "Bạn được hướng dẫn cập nhật các nội dung cơ bản và nhận tài liệu bàn giao." },
     ],
@@ -85,7 +84,9 @@ export const vi: Dict = {
       service: "Bạn cần gì?",
       serviceOptions: { business: "Website doanh nghiệp", landing: "Landing page", catalog: "Website giới thiệu sản phẩm", unsure: "Chưa chắc, cần tư vấn" },
       message: "Mô tả thêm",
-      consent: "Tôi đồng ý để Phúc Khánh Digital dùng thông tin này để liên hệ tư vấn. [NEEDS_APPROVAL: chính sách quyền riêng tư]",
+      consent: "Tôi đồng ý để Phúc Khánh Digital dùng thông tin này để liên hệ tư vấn, theo",
+      privacyLink: "chính sách quyền riêng tư",
+      privacyHref: "/chinh-sach-quyen-rieng-tu",
       submit: "Gửi thông tin",
       submitting: "Đang gửi…",
       success: "Đã nhận thông tin của bạn. Chúng tôi sẽ liên hệ lại qua số điện thoại bạn để lại.",
@@ -101,5 +102,6 @@ export const vi: Dict = {
       },
     },
   },
-  footer: { line: "Phúc Khánh Digital", email: "phuckhanhdigital@gmail.com", phone: "0886 684 778" },
+  footer: { line: "Phúc Khánh Digital", email: "phuckhanhdigital@gmail.com", phone: "0886 684 778", privacy: "Chính sách quyền riêng tư", privacyHref: "/chinh-sach-quyen-rieng-tu" },
+  logoAlt: "Phúc Khánh Digital",
 };

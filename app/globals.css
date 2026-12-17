@@ -43,6 +43,10 @@
 html { color-scheme: dark; background: var(--color-canvas); }
 body { background: var(--color-canvas); color: var(--color-fg); }
 
+.logo-light { display: none; }
+[data-theme="light"] .logo-light { display: block; }
+[data-theme="light"] .logo-dark { display: none; }
+
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {

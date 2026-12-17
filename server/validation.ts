@@ -4,7 +4,7 @@ import { parsePhoneNumberFromString } from "libphonenumber-js";
 export const SERVICES = ["business", "landing", "catalog", "unsure"] as const;
 export const LOCALES = ["vi", "en"] as const;
 export const MAX_BODY_BYTES = 16 * 1024;
-export const CONSENT_VERSION = "2026-12-draft"; // NEEDS_APPROVAL: privacy notice chưa được PO duyệt
+export const CONSENT_VERSION = "privacy-draft-2026-12-17"; // Đổi khi PO duyệt bản chính thức (messages/privacy.ts)
 
 const utm = z.string().trim().max(100).optional();
 
