@@ -52,12 +52,13 @@ body { background: var(--color-canvas); color: var(--color-fg); }
 /* ---------- Chế độ kể chuyện (FR-07/FR-08) ----------
    Không chiếm quyền cuộn: chỉ dùng position: sticky. Lớp .story do script đầu trang gắn khi có thể chạy 3D.
    Không có .story (giảm chuyển động, không WebGL, không JS) → nội dung xếp dọc bình thường. */
-:root { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --header-h: 6.5rem; }
+:root { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --header-h: 5.25rem; }
 html { scroll-behavior: smooth; }
 section[id] { scroll-margin-top: var(--header-h); }
 
 .chapter { position: relative; }
 .chapter-stage { position: relative; padding-block: 5rem; }
+html:not(.story) .chapter-hero > .chapter-stage { padding-top: calc(var(--header-h) + 3rem); }
 @media (min-width: 768px) { .chapter-stage { padding-block: 7rem; } }
 
 /* Chia vùng: chữ luôn ở một cột bên trái (điện thoại: phía dưới), logo 3D ở vùng còn lại (engine.ts).
@@ -86,6 +87,23 @@ section[id] { scroll-margin-top: var(--header-h); }
   /* Chương không ghim (Tự kiểm tra, Hỏi đáp, Liên hệ) cuộn qua vùng 3D: làm mờ logo để chữ luôn rõ. */
   html[data-chapter="audit"] .scene-stage.is-ready, html[data-chapter="faq"] .scene-stage.is-ready { opacity: 0.12; }
   html[data-chapter="contact"] .scene-stage.is-ready { opacity: 0.3; }
+}
+
+/* Ảnh nền zoom toàn trang (engine đặt vị trí/cỡ mỗi khung hình): bắt đầu ở khung màn hình thiết bị rồi nở ra kín trang. */
+.zoom-layer { position: absolute; display: none; overflow: hidden; pointer-events: none; will-change: left, top, width, height, opacity; box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.5); }
+.zoom-layer > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Lớp phủ màu nền phía cột chữ để chữ luôn đọc rõ trên ảnh (cả theme sáng và tối). */
+.zoom-shade { position: absolute; inset: 0; opacity: 0; background:
+  linear-gradient(to right, color-mix(in srgb, var(--color-canvas) 94%, transparent) 0%, color-mix(in srgb, var(--color-canvas) 78%, transparent) 40%, color-mix(in srgb, var(--color-canvas) 20%, transparent) 70%, transparent 100%); }
+html[data-chapter="problem"] .zoom-shade { background: linear-gradient(to left, color-mix(in srgb, var(--color-canvas) 94%, transparent) 0%, color-mix(in srgb, var(--color-canvas) 78%, transparent) 40%, color-mix(in srgb, var(--color-canvas) 20%, transparent) 70%, transparent 100%); }
+@media (max-width: 767px) {
+  .zoom-shade, html[data-chapter="problem"] .zoom-shade { background: linear-gradient(to bottom, color-mix(in srgb, var(--color-canvas) 25%, transparent) 0%, color-mix(in srgb, var(--color-canvas) 88%, transparent) 46%, var(--color-canvas) 100%); }
+}
+/* Chương Vấn đề: 3D sang trái, chữ sang phải (desktop). */
+@media (min-width: 768px) {
+  .story .chapter[data-side="right"] .copy { margin-left: auto; }
+  .scene-scrim { transition: opacity 1s ease, background 0.6s ease; }
+  html[data-chapter="problem"] .scene-scrim { background: linear-gradient(to left, color-mix(in srgb, var(--color-canvas) 92%, transparent) 0%, color-mix(in srgb, var(--color-canvas) 75%, transparent) 38%, transparent 56%); }
 }
 
 /* Hero */
@@ -123,8 +141,8 @@ html:not(.js) .faq-a { grid-template-rows: 1fr; opacity: 1; }
 .swap { display: grid; gap: 2rem; }
 .step-card { transition: opacity 0.6s var(--ease-out), transform 0.7s var(--ease-out), filter 0.6s; }
 .story .chapter[data-pin] .swap { gap: 0; }
-.story .chapter[data-pin] .swap > * { grid-area: 1 / 1; opacity: 0; transform: translateY(28px); filter: blur(6px); pointer-events: none; }
-.story .chapter[data-pin] .swap > .is-past { transform: translateY(-28px); }
+.story .chapter[data-pin] .swap > * { grid-area: 1 / 1; opacity: 0; transform: translateX(48px); filter: blur(6px); pointer-events: none; }
+.story .chapter[data-pin] .swap > .is-past { transform: translateX(-48px); }
 .story .chapter[data-pin] .swap > .is-active { opacity: 1; transform: none; filter: none; pointer-events: auto; }
 
 .stack-item, .tab-item { transition: opacity 0.5s var(--ease-out), color 0.4s, border-color 0.4s; }
@@ -159,9 +177,35 @@ html:not(.js) .faq-a { grid-template-rows: 1fr; opacity: 1; }
 .scene-stage { opacity: 0; transition: opacity 1.2s ease; }
 .scene-stage.is-ready { opacity: 1; }
 
+/* ---------- Hiệu ứng chữ (4 kiểu, dùng theo chỗ) ----------
+   Chỉ chạy khi có JS (.js) và không bật giảm chuyển động; mặc định chữ luôn hiện đủ. */
+.w { display: inline-block; }
+.wi { display: inline-block; }
+/* 1. Tiêu đề chương: từng từ trượt lên từ sau một đường cắt vô hình, sáng dần. Chừa chỗ cho dấu tiếng Việt. */
+.fx-rise .w { overflow: hidden; padding: 0.18em 0.04em 0.12em; margin: -0.18em -0.04em -0.12em; vertical-align: top; }
+.js:not(.reveal-off) .fx-rise .wi { transform: translateY(115%); opacity: 0; transition: transform 0.9s var(--ease-out), opacity 0.7s ease; transition-delay: calc(var(--wi) * 45ms + 0.15s); }
+.js .is-in .fx-rise .wi { transform: none; opacity: 1; }
+/* 2. Sáng dần theo cuộn (câu nối, như đang được gõ ra): từ mờ 18% sáng lên theo --sp do Timeline ghi. */
+.js:not(.reveal-off) .fx-scrub .wi { opacity: clamp(0.18, calc(var(--sp, 1) * (var(--wn) + 3) - var(--wi)), 1); transition: opacity 0.25s linear; }
+.bridge[data-scrub] { color: var(--color-fg); }
+/* 3. Đổi chỗ: ý mới vào từ phải, từng từ mờ → rõ; ý cũ ra trái (xem .swap ở trên). */
+.story .chapter[data-pin] .fx-in .wi { opacity: 0; filter: blur(8px); transform: translateY(0.35em); transition: opacity 0.6s ease, filter 0.6s ease, transform 0.7s var(--ease-out); transition-delay: calc(var(--wi) * 35ms + 0.1s); }
+.story .chapter[data-pin] .is-active .fx-in .wi { opacity: 1; filter: none; transform: none; }
+/* 4. Gõ chữ: nhãn chương hiện từng ký tự, con trỏ nháy rồi tắt. */
+.typed { display: inline-flex; align-items: center; }
+.typed-text { white-space: nowrap; }
+.js:not(.reveal-off) .chapter-head:not(.is-in) .typed-text { clip-path: inset(0 100% 0 0); }
+.js:not(.reveal-off) .chapter-head.is-in .typed-text { animation: typing calc(var(--n) * 55ms) steps(var(--n)) 0.2s both; }
+.js:not(.reveal-off) .chapter-head.is-in .typed::after { content: ""; display: inline-block; width: 0.55em; height: 1.1em; margin-left: 0.25em; background: var(--color-accent); animation: caret 2.6s steps(1) forwards; }
+@keyframes typing { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes caret { 0%, 20%, 40%, 60%, 80% { opacity: 1; } 10%, 30%, 50%, 70%, 90%, 100% { opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   .js [data-reveal], .js [data-reveal]:not(.is-in) { opacity: 1 !important; transform: none !important; }
+  .js .wi { opacity: 1 !important; transform: none !important; filter: none !important; }
+  .js .typed-text { clip-path: none !important; animation: none !important; }
+  .js .typed::after { display: none !important; }
   .js .chapter-line { transform: none !important; }
 }

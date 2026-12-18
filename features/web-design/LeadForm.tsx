@@ -79,68 +79,78 @@ export function LeadForm({ f, locale }: { f: Dict["contact"]["form"]; locale: "v
     );
   }
 
-  const field = "mt-2 block w-full rounded-xl border border-line-strong bg-canvas/70 px-4 py-3 text-base text-fg transition-colors placeholder:text-fg-3 hover:border-line-accent focus:border-accent focus:outline-none";
-  const err = (name: string) =>
-    fieldErrors[name] ? <p id={`${name}-error`} className="mt-1 text-sm text-ivory">{fieldErrors[name]}</p> : null;
-  const describedBy = (name: string, hint?: boolean) =>
-    [hint ? `${name}-hint` : null, fieldErrors[name] ? `${name}-error` : null].filter(Boolean).join(" ") || undefined;
+  // Lưới đều kiểu trang chủ phuckhanh.digital: ô cao 48px, nhãn ngắn, gợi ý nằm trong ô; chỗ báo lỗi
+  // luôn chừa sẵn dưới cặp ô cùng hàng nên khi có lỗi các ô không bị lệch nhau.
+  const field = "mt-2 block h-12 w-full rounded-xl border border-line bg-canvas px-4 text-[15px] text-fg transition-colors placeholder:text-fg-3 hover:border-line-strong focus:border-line-accent focus:outline-none aria-[invalid=true]:border-ivory";
+  const label = "block text-[13.5px] font-medium text-fg";
+  const req = <span aria-hidden="true" className="text-accent"> *</span>;
+  const err = (name: string) => (
+    <p id={`${name}-error`} className="min-h-5 pt-1 text-[13px] text-ivory">{fieldErrors[name] ?? ""}</p>
+  );
+  const describedBy = (name: string) => (fieldErrors[name] ? `${name}-error` : undefined);
 
   return (
     <form
       noValidate
       onSubmit={onSubmit}
       onFocus={() => { if (!startedRef.current) { startedRef.current = true; track("form_start", { locale }); } }}
-      className="grid gap-5 md:grid-cols-2"
+      className="grid gap-x-4 gap-y-1 sm:grid-cols-2"
     >
       <div>
-        <label htmlFor="name" className="text-sm font-medium text-fg/85">{f.name} <span className="text-fg-3">({f.optional})</span></label>
-        <input id="name" name="name" autoComplete="name" maxLength={100} className={field} aria-invalid={!!fieldErrors.name} aria-describedby={describedBy("name")} />
+        <label htmlFor="name" className={label}>{f.name}</label>
+        <input id="name" name="name" autoComplete="name" maxLength={100} placeholder={f.namePlaceholder} className={field} aria-invalid={!!fieldErrors.name} aria-describedby={describedBy("name")} />
         {err("name")}
       </div>
       <div>
-        <label htmlFor="phone" className="text-sm font-medium text-fg/85">{f.phone}</label>
-        <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required className={field} aria-invalid={!!fieldErrors.phone} aria-describedby={describedBy("phone", true)} />
-        <p id="phone-hint" className="mt-1 text-sm text-fg-3">{f.phoneHint}</p>
+        <label htmlFor="phone" className={label}>{f.phone}{req}</label>
+        <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder={f.phoneHint} className={field} aria-invalid={!!fieldErrors.phone} aria-describedby={describedBy("phone")} />
         {err("phone")}
       </div>
-      <div>
-        <label htmlFor="websiteUrl" className="text-sm font-medium text-fg/85">{f.website} <span className="text-fg-3">({f.optional})</span></label>
-        <input id="websiteUrl" name="websiteUrl" type="url" inputMode="url" maxLength={2048} className={field} aria-invalid={!!fieldErrors.websiteUrl} aria-describedby={describedBy("websiteUrl", true)} />
-        <p id="websiteUrl-hint" className="mt-1 text-sm text-fg-3">{f.websiteHint}</p>
+      <div className="sm:col-span-2">
+        <label htmlFor="websiteUrl" className={label}>{f.website}</label>
+        <input id="websiteUrl" name="websiteUrl" type="url" inputMode="url" maxLength={2048} placeholder={f.websiteHint} className={field} aria-invalid={!!fieldErrors.websiteUrl} aria-describedby={describedBy("websiteUrl")} />
         {err("websiteUrl")}
       </div>
-      <div>
-        <label htmlFor="service" className="text-sm font-medium text-fg/85">{f.service}</label>
-        <select id="service" name="service" defaultValue="unsure" className={field}>
-          {SERVICES.map((s) => <option key={s} value={s}>{f.serviceOptions[s]}</option>)}
-        </select>
-      </div>
-      <div className="md:col-span-2">
-        <label htmlFor="message" className="text-sm font-medium text-fg/85">{f.message} <span className="text-fg-3">({f.optional})</span></label>
-        <textarea id="message" name="message" rows={4} maxLength={2000} className={field} aria-invalid={!!fieldErrors.message} aria-describedby={describedBy("message")} />
+      <fieldset className="sm:col-span-2">
+        <legend className={label}>{f.service}</legend>
+        <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-4">
+          {SERVICES.map((s) => (
+            <label key={s} className="flex h-12 cursor-pointer items-center justify-center rounded-xl border border-line bg-canvas px-3 text-center text-[13.5px] leading-tight text-fg-2 transition-colors hover:border-line-strong has-checked:border-accent has-checked:bg-accent-muted has-checked:text-fg has-focus-visible:outline-2 has-focus-visible:outline-accent">
+              <input type="radio" name="service" value={s} defaultChecked={s === "unsure"} className="sr-only" />
+              {f.serviceOptions[s]}
+            </label>
+          ))}
+        </div>
+        <p className="min-h-5" />
+      </fieldset>
+      <div className="sm:col-span-2">
+        <label htmlFor="message" className={label}>{f.message}</label>
+        <textarea id="message" name="message" rows={3} maxLength={2000} placeholder={f.messagePlaceholder} className={`${field} h-auto py-3`} aria-invalid={!!fieldErrors.message} aria-describedby={describedBy("message")} />
         {err("message")}
       </div>
       <div className="absolute -left-[9999px]" aria-hidden="true">
-        <label htmlFor="company" className="text-sm font-medium text-fg/85">Company</label>
+        <label htmlFor="company">Company</label>
         <input id="company" name="company" tabIndex={-1} autoComplete="off" />
       </div>
-      <div className="md:col-span-2">
+      <div className="sm:col-span-2">
         <label className="flex items-start gap-3">
-          <input type="checkbox" name="consent" className="mt-1 size-5 accent-accent" aria-invalid={!!fieldErrors.consent} aria-describedby={describedBy("consent")} />
-          <span className="text-sm text-fg-2">{f.consent} <a href={f.privacyHref} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-fg">{f.privacyLink}</a>.</span>
+          <input type="checkbox" name="consent" className="mt-0.5 size-5 flex-none accent-accent" aria-invalid={!!fieldErrors.consent} aria-describedby={describedBy("consent")} />
+          <span className="text-[13.5px] leading-relaxed text-fg-2">{f.consent} <a href={f.privacyHref} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-fg">{f.privacyLink}</a>.</span>
         </label>
         {err("consent")}
       </div>
-      <div aria-live="assertive" className="min-h-6 md:col-span-2">
-        {formError ? <p role="alert" className="text-ivory">{formError}</p> : null}
+      <div aria-live="assertive" className="sm:col-span-2">
+        {formError ? <p role="alert" className="pb-3 text-ivory">{formError}</p> : null}
       </div>
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="min-h-12 rounded-xl bg-accent px-8 py-3.5 text-lg font-semibold text-on-accent transition-colors hover:bg-accent-hover disabled:opacity-60 md:col-span-2 md:justify-self-start"
+        className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-accent px-6 font-semibold text-on-accent transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-accent-hover disabled:opacity-60 sm:col-span-2"
       >
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4 20-7z" /></svg>
         {status === "submitting" ? f.submitting : f.submit}
       </button>
+      <p className="pt-3 text-center text-[13px] text-fg-3 sm:col-span-2">{f.privacyNote}</p>
     </form>
   );
 }

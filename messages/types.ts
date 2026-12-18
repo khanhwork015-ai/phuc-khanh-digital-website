@@ -2,7 +2,12 @@ export type ChapterKey = "hero" | "problem" | "audit" | "services" | "deliverabl
 
 export type Dict = {
   meta: { title: string; description: string };
-  nav: { skip: string; switchLabel: string; switchHref: string; switchText: string; switchAria: string; themeToggle: string };
+  nav: {
+    skip: string; switchLabel: string; switchHref: string; switchText: string; switchAria: string; themeToggle: string;
+    /** Header giống phuckhanh.digital: menu mục trong trang, nút Profile, nút Nhận tư vấn, chọn giao diện 3 chế độ. */
+    main: string; links: { href: string; label: string }[]; profile: string; cta: string; menu: string;
+    theme: { system: string; light: string; dark: string };
+  };
   /** Nhãn chương của câu chuyện cuộn (thanh chương + nhãn đầu section). */
   scenes: {
     rail: string;
@@ -34,6 +39,7 @@ export type Dict = {
     zalo: string;
     form: {
       name: string;
+      namePlaceholder: string;
       phone: string;
       phoneHint: string;
       website: string;
@@ -41,34 +47,36 @@ export type Dict = {
       service: string;
       serviceOptions: Record<"business" | "landing" | "catalog" | "unsure", string>;
       message: string;
+      messagePlaceholder: string;
       consent: string;
       privacyLink: string;
       privacyHref: string;
       submit: string;
       submitting: string;
+      /** Dòng nhỏ dưới nút gửi, cùng câu với form trên phuckhanh.digital. */
+      privacyNote: string;
       success: string;
       errors: Record<string, string>;
       optional: string;
     };
   };
+  /** Footer theo bố cục và thông tin liên hệ trên phuckhanh.digital (đọc 2026-12-18). */
   footer: {
     line: string;
+    /** [NEEDS_APPROVAL] câu giới thiệu cho trang thiết kế website. */
     tagline: string;
     email: string;
     phone: string;
+    callLabel: string;
+    hours: string;
+    address: string;
     zalo: string;
+    messenger: string;
+    navTitle: string;
     contactTitle: string;
-    linksTitle: string;
     home: string;
     privacy: string;
     privacyHref: string;
-    legalTitle: string;
-    /** null = chưa có thông tin, hiển thị `pending` (NEEDS_APPROVAL). */
-    address: string | null;
-    taxId: string | null;
-    addressLabel: string;
-    taxIdLabel: string;
-    pending: string;
     rights: string;
     langTitle: string;
   };

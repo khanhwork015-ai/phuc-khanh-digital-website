@@ -118,3 +118,16 @@ Phản hồi PO lúc 05:52: chuyển động ổn, nhưng 3D đè lên chữ, ch
 **Chữ**: H2 36–48 px, ý chính 24–30 px, thân 18–20 px, màu chữ chính 80% thay vì xám nhạt; bỏ khung thẻ ở Dịch vụ, Cam kết, kết quả Tự kiểm tra. FAQ thành accordion (nút `aria-expanded`, mở/đóng bằng `grid-template-rows`, dấu + xoay thành −, một câu mở một lúc). Form liên hệ 2 cột, ô nhập lớn hơn, số điện thoại hiện cạnh nút Zalo.
 
 Bằng chứng: `evidence/e05-motion-3d/v3-*.png` (desktop 1440, điện thoại 390, sáng, giảm chuyển động), video ở project files `PKD_E05_3D/v3/story-scroll-v3.mp4`.
+
+## 7. v4 (2026-12-18): thiết bị có màn hình, zoom ảnh toàn trang
+
+PO duyệt hướng làm v4 lúc 06:28 (doc "Hướng làm v4 trang Thiết kế website", chọn phương án A).
+
+- **Nhân vật 3D**: laptop (nắp mở theo cuộn), điện thoại, tablet dựng bằng ExtrudeGeometry, màn hình là ảnh SVG tự vẽ (`public/story/`, sinh bằng `tools/story-art/gen.py`). Khách hàng trong ảnh là giả định "Mây Bakery" để minh hoạ, không phải case thật.
+- **Đổi bên**: `lens` theo chương lệch ống kính bằng `camera.setViewOffset`; chương Vấn đề đưa 3D sang trái và chữ sang phải (`data-side="right"`), nền mờ đổi chiều theo.
+- **3 cú zoom toàn trang**: hero → Vấn đề (laptop → ảnh phố đêm), Dịch vụ → Bàn giao (tablet → bàn bàn giao), Quy trình → Cam kết (laptop → giấy "Chủ sở hữu: Bạn"). Lớp ảnh DOM nằm dưới canvas, bắt đầu đúng khung màn hình chiếu ra trang rồi nở kín trang; camera chỉ rời đi sau khi ảnh đã kín trang. Lớp phủ màu nền phía cột chữ giữ chữ rõ ở cả theme sáng/tối.
+- **Chữ**: tiêu đề từng chữ trồi lên (`fx-rise`), câu nối sáng dần theo cuộn (`fx-scrub`), ý đang đọc trượt ngang + rõ dần (`fx-in`), nhãn chương gõ chữ (`Typed`). Tắt hết khi giảm chuyển động.
+- **Form**: lưới 2 cột cao bằng nhau, nhãn ngắn, chọn nhu cầu bằng nút, chỗ báo lỗi luôn giữ sẵn.
+- **Header/footer/logo**: SVG logo gốc từ phuckhanh.digital; header cố định trong suốt → mờ kính khi cuộn, 3 chế độ theme, VI|EN; footer 3 cột với kênh liên hệ của trang chính.
+- **Kiểm tra**: typecheck 0, 34/34 test, build 0, ảnh chụp desktop sáng/tối, mobile 390, EN, giảm chuyển động; không lỗi console. Bằng chứng `evidence/e05-motion-3d/v4-*`.
+- **Lỗi đã biết**: link Fanpage chưa có (URL có tham số, chưa đọc được); câu chữ mới vẫn NEEDS_APPROVAL; trên điện thoại ảnh nền ngang bị cắt hai bên.

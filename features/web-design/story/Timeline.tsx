@@ -14,6 +14,8 @@ export function Timeline() {
     const lastStep = els.map(() => -1);
     const morphTarget = document.querySelector<HTMLElement>("[data-morph-target]");
     const contact = document.getElementById("contact");
+    // Chữ "sáng dần theo cuộn": cuộn tới đâu, từ sáng tới đó (--sp 0..1).
+    const scrubs = Array.from(document.querySelectorAll<HTMLElement>("[data-scrub]"));
     let raf = 0;
 
     const update = () => {
@@ -43,6 +45,12 @@ export function Timeline() {
         const r = morphTarget.getBoundingClientRect();
         store.morph = Math.min(1, Math.max(0, (vh * 0.95 - r.top) / (vh * 0.55)));
         contact?.style.setProperty("--m", store.morph.toFixed(4));
+      }
+      for (const el of scrubs) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < -vh || r.top > vh * 2) continue;
+        const sp = Math.min(1, Math.max(0, (vh * 0.92 - r.top) / (vh * 0.45)));
+        el.style.setProperty("--sp", sp.toFixed(3));
       }
       root.dataset.chapter = CHAPTERS[st.i];
       store.set(st);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { G, GI, PARAMS, PARTS, PI_, STRIDE, direct, writeScene } from "@/features/web-design/story/director";
+import { BACKDROP, DEVICES, DI, DK, G, GI, PARAMS, SCREENS, SI, STRIDE, direct, writeScene } from "@/features/web-design/story/director";
 import { threadPath } from "@/features/web-design/story/thread";
 import { CHAPTERS, PIN_VH, STEPS, chapterProgress, computeTimeline, stepOf } from "@/features/web-design/story/timeline";
 import { vi } from "@/messages/vi";
@@ -40,38 +40,65 @@ describe("dòng thời gian", () => {
 
 describe("đạo diễn 3D", () => {
   const { marks } = threadPath();
-  const u = marks.map(([a, b], i) => [i / 9 + a * 0, (i + 0.9) / 9 + b * 0] as [number, number]);
+  const u = marks.map((_, i) => [i / 9, (i + 0.9) / 9] as [number, number]);
+  const scr = (out: Float32Array, d: (typeof DEVICES)[number]) => out[G.length + DI[d] * STRIDE + DK.scr]!;
+  const op = (out: Float32Array, d: (typeof DEVICES)[number]) => out[G.length + DI[d] * STRIDE + DK.op]!;
 
-  it("mọi chương, mọi nhịp cho ra số hữu hạn", () => {
+  it("mọi chương, mọi nhịp cho ra số hữu hạn, ảnh màn hình hợp lệ", () => {
     for (const id of CHAPTERS) for (const p of [0, 0.2, 0.5, 0.8, 1]) for (const audit of [null, "none", "outdated", "campaign"]) {
       const out = writeScene(buf(), id, p, audit, 0.5, p);
       expect(Array.from(out).every(Number.isFinite), `${id} ${p} ${audit}`).toBe(true);
+      for (const d of DEVICES) { expect(scr(out, d)).toBeGreaterThanOrEqual(0); expect(scr(out, d)).toBeLessThan(SCREENS.length); }
     }
   });
 
-  it("mỗi ý trong chương Vấn đề làm hỏng một phần khác của logo", () => {
-    const hl = [0.1, 0.5, 0.9].map((p) => writeScene(buf(), "problem", p, null, 0)[GI.hl]);
-    expect(new Set(hl).size).toBe(3);
-    const c = G.length + PI_.clapper! * STRIDE;
-    const first = writeScene(buf(), "problem", 0.1, null, 0);
-    const last = writeScene(buf(), "problem", 0.9, null, 0);
-    expect(first[c + 1]).toBe(0);
-    expect(last[c + 1]).toBeLessThan(-1); // quả chuông rơi: không còn cách liên hệ
-    expect(last[c + 8]).toBeLessThan(0.5);
+  it("chương Vấn đề: mỗi ý một màn hình lỗi khác nhau trên điện thoại, 3D sang trái", () => {
+    const s = [0.1, 0.5, 0.9].map((p) => scr(writeScene(buf(), "problem", p, null, 0), "phone"));
+    expect(new Set(s).size).toBe(3);
+    expect(s[0]).toBe(SI["phone-bad1"]);
+    expect(writeScene(buf(), "problem", 0.5, null, 0)[GI.lens]).toBe(-1);
+    expect(writeScene(buf(), "audit", 0.5, null, 0)[GI.lens]).toBe(1);
   });
 
-  it("bàn giao lắp dần: nhịp đầu chỉ có thân chuông, nhịp cuối đủ logo", () => {
-    const fills = (p: number) => PARTS.map((_, i) => writeScene(buf(), "deliverables", p, null, 0)[G.length + i * STRIDE + 8]!);
-    const a = fills(0.05), z = fills(0.99);
-    expect(a[PI_.bell!]).toBe(1);
-    expect(a[PI_.P!]).toBe(0);
-    expect(z.every((f) => f === 1)).toBe(true);
-  });
-
-  it("lựa chọn tự kiểm tra đổi trạng thái trang web", () => {
+  it("lựa chọn tự kiểm tra đổi màn hình điện thoại", () => {
     const a = writeScene(buf(), "audit", 0.5, "none", 0);
     const b = writeScene(buf(), "audit", 0.5, "campaign", 0);
-    expect(Array.from(a)).not.toEqual(Array.from(b));
+    expect(scr(a, "phone")).toBe(SI["phone-blank"]);
+    expect(scr(b, "phone")).toBe(SI["phone-landing"]);
+  });
+
+  it("quy trình: màn hình laptop đi từ phác thảo tới lên mạng, hạt sáng theo bước", () => {
+    const ps = [0.1, 0.3, 0.5, 0.7, 0.85];
+    expect(ps.map((p) => scr(writeScene(buf(), "process", p, null, 0), "laptop"))).toEqual(
+      ["screen-wire", "screen-gray", "screen-site", "screen-test", "screen-live"].map((k) => SI[k as keyof typeof SI]));
+    expect(ps.map((p) => writeScene(buf(), "process", p, null, 0)[GI.bead])).toEqual([0, 1, 2, 3, 4]);
+    expect(scr(writeScene(buf(), "process", 0.97, null, 0), "laptop")).toBe(SI["scene-ownership"]);
+  });
+
+  it("cuối chương trước zoom, màn hình thiết bị nguồn đã là ảnh nền sắp phóng to", () => {
+    for (const [id, next] of [["hero", "problem"], ["services", "deliverables"], ["process", "trust"]] as const) {
+      const bd = BACKDROP[next]!;
+      expect(scr(writeScene(buf(), id, 1, null, 0), bd.from)).toBe(SI[bd.img]);
+      expect(op(writeScene(buf(), id, 1, null, 0), bd.from)).toBe(1);
+    }
+  });
+
+  it("zoom toàn trang: vào chương có ảnh nền thì ảnh nở dần, ở trong chương thì phủ kín, rời chương thì mờ đi", () => {
+    const i = CHAPTERS.indexOf("hero");
+    const z = [0, 0.2, 0.4, 0.6, 0.9].map((lt) => direct({ i, p: 1, lt }, null, 0, u, buf(), buf(), buf()));
+    expect(z[0]![GI.back]).toBe(0);
+    for (const o of z.slice(1)) { expect(o[GI.back]).toBe(1); expect(o[GI.zoomImg]).toBe(SI["scene-street"]); expect(o[GI.zoomFrom]).toBe(DI.laptop); }
+    expect(z[1]![GI.zoom]).toBeGreaterThan(0);
+    expect(z[2]![GI.zoom]).toBeGreaterThan(z[1]![GI.zoom]!);
+    expect(z[3]![GI.zoom]).toBe(1);
+    // Camera chưa rời đi khi ảnh còn đang nở.
+    expect(z[2]![GI.camX]).toBeCloseTo(z[0]![GI.camX]!, 5);
+    const inside = direct({ i: CHAPTERS.indexOf("problem"), p: 0.5, lt: 0 }, null, 0, u, buf(), buf(), buf());
+    expect(inside[GI.zoom]).toBe(1); expect(inside[GI.back]).toBe(1);
+    const leave = [0.2, 0.5, 0.8].map((lt) => direct({ i: CHAPTERS.indexOf("problem"), p: 1, lt }, null, 0, u, buf(), buf(), buf())[GI.back]!);
+    expect(leave[0]).toBeGreaterThan(leave[1]!); expect(leave[1]).toBeGreaterThan(leave[2]!);
+    const after = direct({ i: CHAPTERS.indexOf("audit"), p: 0.5, lt: 0 }, null, 0, u, buf(), buf(), buf());
+    expect(after[GI.back]).toBe(0);
   });
 
   it("sợi chỉ chỉ vẽ tiến lên theo cuộn", () => {
@@ -87,17 +114,16 @@ describe("đạo diễn 3D", () => {
     for (let i = 0; i < CHAPTERS.length - 1; i++) {
       const end = direct({ i, p: 1, lt: 1 }, null, 0, u, buf(), buf(), buf());
       const start = direct({ i: i + 1, p: 0, lt: 0 }, null, 0, u, buf(), buf(), buf());
-      for (const k of ["camX", "siteX", "lookY"] as const) expect(end[GI[k]]).toBeCloseTo(start[GI[k]]!, 4);
+      for (const k of ["camX", "lookY", "lens"] as const) expect(end[GI[k]]).toBeCloseTo(start[GI[k]]!, 4);
     }
   });
 
-  it("cảnh liên hệ: chuông rung, quả chuông hoá thành form theo cuộn", () => {
+  it("cảnh liên hệ: điện thoại rung, màn hình chat hoá thành form theo cuộn", () => {
     const out = writeScene(buf(), "contact", 0.5, null, 1, 0.3);
-    expect(out[GI.swing]).toBe(1);
+    expect(out[GI.shake]).toBe(1);
     expect(out[GI.morph]).toBeCloseTo(0.3);
-    expect(out[GI.glow]).toBeGreaterThan(1);
-    const full = writeScene(buf(), "contact", 0.5, null, 1, 4);
-    expect(full[GI.morph]).toBe(1);
+    expect(scr(out, "phone")).toBe(SI["phone-chat"]);
+    expect(writeScene(buf(), "contact", 0.5, null, 1, 4)[GI.morph]).toBe(1);
   });
 
   it("sợi chỉ có điểm vào/ra cho từng chương, tăng dần", () => {

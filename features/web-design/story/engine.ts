@@ -1,16 +1,18 @@
 // Lớp 3D của câu chuyện. Chỉ nạp bằng dynamic import (StoryStage) khi trình duyệt đủ điều kiện,
 // nên three.js không nằm trong JS ban đầu của trang.
 //
-// Bố cục: 3D luôn nằm trong vùng riêng (desktop: nửa phải; điện thoại: phần trên), chữ nằm vùng còn lại.
-// Dùng lệch ống kính (setViewOffset) để dời vùng 3D mà không làm méo phối cảnh.
+// v4: nhân vật là laptop / điện thoại / tablet dựng bằng hình khối, màn hình là ảnh tự vẽ (public/story/*.svg).
+// Vùng 3D đổi bên theo chương (lens: phải / trái) bằng lệch ống kính (setViewOffset), chữ ở vùng còn lại.
+// Zoom toàn trang: một lớp ảnh DOM nằm dưới canvas, bắt đầu đúng ở khung màn hình thiết bị (chiếu 4 góc màn hình
+// ra toạ độ trang) rồi nở ra phủ kín màn hình → thành ảnh nền của chương kế.
 import {
-  AdditiveBlending, AmbientLight, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, DirectionalLight,
-  DoubleSide, EdgesGeometry, ExtrudeGeometry, Group, LatheGeometry, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial,
-  MeshStandardMaterial, Object3D, PerspectiveCamera, PMREMGenerator, Points, PointsMaterial, Scene, Shape, ShapeGeometry,
-  SphereGeometry, SRGBColorSpace, Sprite, SpriteMaterial, TorusGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderer, WireframeGeometry,
+  AdditiveBlending, AmbientLight, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, DirectionalLight,
+  EdgesGeometry, ExtrudeGeometry, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  Object3D, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Points, PointsMaterial, Scene, Shape, ShapeGeometry, SphereGeometry,
+  SRGBColorSpace, Sprite, SpriteMaterial, Texture, TubeGeometry, Vector3, WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { BEAD_X, G, GI, PARAMS, PARTS, PIXEL_POS, PIXEL_SIZE, PI_, STRIDE, THREAD_Y, anchor, direct, type PartDef } from "./director";
+import { BEAD_X, DEVICES, DISCRETE, DK, G, GI, PARAMS, SCREENS, STRIDE, THREAD_Y, anchor, direct } from "./director";
 import { threadPath } from "./thread";
 import { CHAPTERS, store } from "./timeline";
 
@@ -32,69 +34,20 @@ function roundedRect(w: number, h: number, r: number) {
   s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
   return s;
 }
-
-// ---------- Hình học logo chuông PKD (dựng lại bằng hình khối, không dùng ảnh) ----------
-const BELL_PROFILE: [number, number][] = [
-  [0, 1.75], [0.45, 1.72], [0.9, 1.55], [1.2, 1.2], [1.35, 0.7], [1.42, 0.1], [1.55, -0.5], [1.8, -0.95], [2.05, -1.15],
-  [1.95, -1.15], [1.7, -0.98], [1.46, -0.55], [1.33, 0.1], [1.26, 0.68], [1.12, 1.12], [0.85, 1.42], [0.42, 1.57], [0, 1.6],
-];
-const ITALIC = new Matrix4().set(1, 0.24, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
-function letterShape(ch: "P" | "K") {
-  const s = new Shape();
-  if (ch === "P") {
-    s.moveTo(0, 0); s.lineTo(0.3, 0); s.lineTo(0.3, 0.48); s.lineTo(0.68, 0.48);
-    s.quadraticCurveTo(1.06, 0.48, 1.06, 0.89); s.quadraticCurveTo(1.06, 1.3, 0.68, 1.3); s.lineTo(0, 1.3); s.lineTo(0, 0);
-    const hole = new Shape();
-    hole.moveTo(0.3, 0.74); hole.lineTo(0.3, 1.04); hole.lineTo(0.66, 1.04);
-    hole.quadraticCurveTo(0.78, 1.04, 0.78, 0.89); hole.quadraticCurveTo(0.78, 0.74, 0.66, 0.74); hole.lineTo(0.3, 0.74);
-    s.holes.push(hole);
-  } else {
-    const pts: [number, number][] = [[0, 0], [0.3, 0], [0.3, 0.5], [0.42, 0.62], [0.82, 0], [1.18, 0], [0.62, 0.84], [1.12, 1.3], [0.76, 1.3], [0.3, 0.86], [0.3, 1.3], [0, 1.3]];
-    s.moveTo(...pts[0]!);
-    for (const p of pts.slice(1)) s.lineTo(...p);
-    s.lineTo(...pts[0]!);
-  }
-  return s;
-}
-function letterGeo(ch: "P" | "K") {
-  const g = new ExtrudeGeometry(letterShape(ch), { depth: 0.2, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.03, bevelSegments: 2, curveSegments: 10 });
-  g.applyMatrix4(ITALIC);
-  g.translate(0, 0, -0.1);
+/** Khối bo góc dày `d`, mặt trước hướng +z, tâm ở gốc. */
+function slab(w: number, h: number, r: number, d: number) {
+  const g = new ExtrudeGeometry(roundedRect(w, h, r), { depth: d, bevelEnabled: true, bevelThickness: d * 0.25, bevelSize: Math.min(0.03, r * 0.4), bevelSegments: 3, curveSegments: 10 });
+  g.translate(0, 0, -d / 2);
   return g;
 }
 
-/** Hình học + vị trí gốc của từng bộ phận. `lo` = bản thưa để vẽ khung dây. */
-function partGeometry(def: PartDef): { hi: BufferGeometry; lo: BufferGeometry | null; pos: [number, number, number]; rot?: [number, number, number] } {
-  switch (def.id) {
-    case "bell": {
-      const prof = BELL_PROFILE.map(([r, y]) => new Vector2(r, y));
-      return { hi: new LatheGeometry(prof, 72), lo: new LatheGeometry(prof.filter((_, i) => i % 2 === 0), 14), pos: [0, 0, 0] };
-    }
-    case "rim": return { hi: new TorusGeometry(2.0, 0.075, 12, 96), lo: new TorusGeometry(2.0, 0.075, 3, 24), pos: [0, -1.15, 0], rot: [Math.PI / 2, 0, 0] };
-    case "handle": return { hi: new TorusGeometry(0.32, 0.09, 14, 40), lo: new TorusGeometry(0.32, 0.09, 4, 12), pos: [0, 2.05, 0] };
-    case "orbit": return { hi: new TorusGeometry(2.55, 0.08, 12, 128), lo: new TorusGeometry(2.55, 0.08, 3, 32), pos: [0, -0.3, 0], rot: [Math.PI / 2 - 0.32, 0, -0.22] };
-    case "clapper": return { hi: new SphereGeometry(0.36, 32, 20), lo: new SphereGeometry(0.36, 8, 6), pos: [0, -1.52, 0] };
-    case "P": return { hi: letterGeo("P"), lo: null, pos: [-1.3, -0.3, 1.6] };
-    case "K": return { hi: letterGeo("K"), lo: null, pos: [0.02, -0.3, 1.6] };
-    default: {
-      const k = ["px1", "px2", "px3"].indexOf(def.id);
-      const s = PIXEL_SIZE[k]!;
-      return { hi: new BoxGeometry(s, s, s * 0.6), lo: null, pos: PIXEL_POS[k]! };
-    }
-  }
-}
-
-// Màu lấy từ token CSS hiện hành (dark/light), không khai báo màu mới.
 function readPalette() {
   const cs = getComputedStyle(document.documentElement);
   const pick = (n: string, f: string) => {
     const v = cs.getPropertyValue(n).trim();
     return /^#[0-9a-f]{6}$/i.test(v) ? v : f;
   };
-  return {
-    accent: pick("--color-accent", "#e9be57"), accentHover: pick("--color-accent-hover", "#f2ce72"),
-    light: document.documentElement.dataset.theme === "light",
-  };
+  return { accent: pick("--color-accent", "#e9be57"), accentHover: pick("--color-accent-hover", "#f2ce72"), light: document.documentElement.dataset.theme === "light" };
 }
 type Palette = ReturnType<typeof readPalette>;
 
@@ -110,67 +63,142 @@ function glowTexture(p: Palette) {
   return t;
 }
 
-type Part = { def: PartDef; root: Group; mesh: Mesh<BufferGeometry, MeshStandardMaterial>; wire: LineSegments<BufferGeometry, LineBasicMaterial>; seed: number; base: [number, number, number] };
+/** Bàn phím laptop vẽ bằng canvas (chi tiết nhỏ cho mặt đế). */
+function keyboardTexture() {
+  const c = document.createElement("canvas");
+  c.width = 1024; c.height = 680;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#17171b"; g.fillRect(0, 0, 1024, 680);
+  g.fillStyle = "#0c0c0f";
+  const kw = 62, kh = 50, gap = 8, x0 = 60, y0 = 50;
+  const key = (x: number, y: number, w: number, h: number) => { g.beginPath(); g.roundRect(x, y, w, h, 8); g.fill(); };
+  for (let r = 0; r < 5; r++) for (let k = 0; k < 13; k++) key(x0 + k * (kw + gap), y0 + r * (kh + gap), kw, kh);
+  key(x0 + 3 * (kw + gap), y0 + 5 * (kh + gap), 6 * (kw + gap), kh);
+  g.strokeStyle = "#2a2a30"; g.lineWidth = 3;
+  g.beginPath(); g.roundRect(352, 420, 320, 210, 18); g.stroke();
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  return t;
+}
+
+type Screen = { a: Mesh<PlaneGeometry, MeshBasicMaterial>; b: Mesh<PlaneGeometry, MeshBasicMaterial>; cur: number; next: number; fade: number };
+type Device = { root: Group; lid?: Group; screen: Screen; bodyMats: MeshStandardMaterial[]; edgeMat: LineBasicMaterial; w: number; h: number };
 
 export function mountStory(canvas: HTMLCanvasElement, opts: { mobile: boolean }): StoryHandle {
   const { mobile } = opts;
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: !mobile, powerPreference: mobile ? "low-power" : "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
   renderer.outputColorSpace = SRGBColorSpace;
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
   const scene = new Scene();
-  // Ánh sáng môi trường (phòng studio dựng sẵn của three.js) để vàng kim loại có phản chiếu thật.
   const pmrem = new PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTex;
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 200);
   const ambient = new AmbientLight(0xffffff, 0.4);
-  const key = new DirectionalLight(0xffffff, 1.6);
+  const key = new DirectionalLight(0xffffff, 1.4);
   key.position.set(-5, 8, 10);
   scene.add(ambient, key);
 
   let palette = readPalette();
   let glowTex = glowTexture(palette);
-  const goldMats: MeshStandardMaterial[] = [];
-  const wireMats: LineBasicMaterial[] = [];
-  const gold = () => {
-    const m = new MeshStandardMaterial({ metalness: 1, roughness: 0.28, transparent: true, side: DoubleSide });
-    goldMats.push(m);
-    return m;
+  let needs = true;
+
+  // ---------- Ảnh màn hình (nạp khi cần, có bộ nhớ đệm) ----------
+  const texCache = new Map<number, Texture>();
+  const loading = new Set<number>();
+  const texFor = (id: number): Texture | null => {
+    const hit = texCache.get(id);
+    if (hit) return hit;
+    if (id >= 0 && id < SCREENS.length && !loading.has(id)) {
+      loading.add(id);
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => {
+        const sc = mobile ? 0.6 : 1;
+        const c = document.createElement("canvas");
+        c.width = Math.round((img.naturalWidth || 1600) * sc);
+        c.height = Math.round((img.naturalHeight || 1000) * sc);
+        c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+        const t = new CanvasTexture(c);
+        t.colorSpace = SRGBColorSpace;
+        t.anisotropy = maxAniso;
+        texCache.set(id, t);
+        needs = true;
+      };
+      img.src = `/story/${SCREENS[id]}.svg`;
+    }
+    return null;
   };
 
-  // ---------- Nhân vật chính: logo chuông ----------
-  // pivot ở quai chuông để chuông có thể rung (cảnh Liên hệ).
-  const logo = new Group();
-  const pivot = new Group();
-  pivot.position.y = 2.05;
-  logo.add(pivot);
-  const body = new Group();
-  body.position.y = -2.05;
-  pivot.add(body);
-  scene.add(logo);
-
-  const parts: Part[] = PARTS.map((def, i) => {
-    const { hi, lo, pos, rot } = partGeometry(def);
-    const mesh = new Mesh(hi, gold());
-    const wm = new LineBasicMaterial({ transparent: true, depthWrite: false });
-    wireMats.push(wm);
-    const wire = new LineSegments(lo ? new WireframeGeometry(lo) : new EdgesGeometry(hi, 25), wm);
-    const inner = new Group();
-    if (rot) inner.rotation.set(...rot);
-    inner.add(mesh, wire);
+  // ---------- Thiết bị ----------
+  const bodyColor = () => (palette.light ? "#d4d0c8" : "#1d1d22");
+  function makeScreen(w: number, h: number): Screen {
+    const mk = () => new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: 0x0a0a0d, transparent: true, toneMapped: false }));
+    const a = mk(), b = mk();
+    b.material.opacity = 0;
+    return { a, b, cur: -1, next: -1, fade: 0 };
+  }
+  function makeDevice(kind: (typeof DEVICES)[number]): Device {
     const root = new Group();
-    root.add(inner);
-    body.add(root);
-    return { def, root, mesh, wire, seed: i * 1.37, base: pos };
+    const bodyMat = new MeshStandardMaterial({ color: bodyColor(), metalness: 0.85, roughness: 0.32, transparent: true });
+    const edgeMat = new LineBasicMaterial({ transparent: true, opacity: 0.5 });
+    if (kind === "laptop") {
+      // Đế nằm ngang, nắp xoay quanh bản lề phía sau; cả máy dời xuống để tâm khung hình là màn hình.
+      const spin = new Group();
+      const base = new Mesh(slab(3.6, 2.4, 0.16, 0.1), bodyMat);
+      base.rotation.x = -Math.PI / 2;
+      const kb = new Mesh(new PlaneGeometry(3.3, 2.15), new MeshBasicMaterial({ map: keyboardTexture(), transparent: true }));
+      kb.rotation.x = -Math.PI / 2;
+      kb.position.y = 0.066;
+      const edge = new LineSegments(new EdgesGeometry(base.geometry, 30), edgeMat);
+      edge.rotation.x = -Math.PI / 2;
+      const lid = new Group();
+      lid.position.set(0, 0.06, -1.18);
+      const lidBody = new Mesh(slab(3.6, 2.3, 0.14, 0.06), bodyMat);
+      lidBody.position.y = 1.15;
+      const lidEdge = new LineSegments(new EdgesGeometry(lidBody.geometry, 30), edgeMat);
+      lidEdge.position.y = 1.15;
+      const screen = makeScreen(3.36, 2.1);
+      // Mặt trước nắp ở z = 0.03 + vát 0.015: màn hình nằm ngay trên đó.
+      screen.a.position.set(0, 1.17, 0.05);
+      screen.b.position.set(0, 1.17, 0.052);
+      lid.add(lidBody, lidEdge, screen.a, screen.b);
+      spin.add(base, kb, edge, lid);
+      spin.position.set(0, -0.9, 0.4);
+      root.add(spin);
+      return { root, lid, screen, bodyMats: [bodyMat], edgeMat, w: 3.36, h: 2.1 };
+    }
+    const [w, h, sw, sh] = kind === "phone" ? [1.0, 2.06, 0.94, 2.0] : [1.92, 2.52, 1.8, 2.4];
+    const body = new Mesh(slab(w, h, kind === "phone" ? 0.16 : 0.12, 0.08), bodyMat);
+    const edge = new LineSegments(new EdgesGeometry(body.geometry, 30), edgeMat);
+    const screen = makeScreen(sw, sh);
+    // Mặt trước thân ở z = 0.04 + vát 0.02.
+    screen.a.position.z = 0.064;
+    screen.b.position.z = 0.066;
+    root.add(body, edge, screen.a, screen.b);
+    return { root, screen, bodyMats: [bodyMat], edgeMat, w: sw, h: sh };
+  }
+  const devices = DEVICES.map((d) => {
+    const dev = makeDevice(d);
+    scene.add(dev.root);
+    return dev;
   });
-  const clapper = parts[PI_.clapper!]!;
 
-  // Tia quét (Tự kiểm tra / bước Kiểm tra): một vòng sáng chạy dọc thân chuông.
-  const scanMat = new MeshBasicMaterial({ transparent: true, blending: AdditiveBlending, depthWrite: false });
-  const scanRing = new Mesh(new TorusGeometry(1.6, 0.018, 6, 96), scanMat);
-  scanRing.rotation.x = Math.PI / 2;
-  body.add(scanRing);
+  // ---------- Lớp ảnh zoom toàn trang (DOM, nằm dưới canvas) ----------
+  const stage = canvas.parentElement!;
+  const layer = document.createElement("div");
+  layer.className = "zoom-layer";
+  layer.style.display = "none";
+  const layerImg = document.createElement("img");
+  layerImg.alt = "";
+  layerImg.decoding = "async";
+  const layerShade = document.createElement("div");
+  layerShade.className = "zoom-shade";
+  layer.append(layerImg, layerShade);
+  stage.insertBefore(layer, canvas);
+  let layerSrc = -1;
 
   // ---------- Sợi chỉ vàng ----------
   const { pts, marks } = threadPath();
@@ -188,11 +216,11 @@ export function mountStory(canvas: HTMLCanvasElement, opts: { mobile: boolean })
   scene.add(tip, tipCore);
 
   // ---------- Hạt quy trình, vòng cam kết ----------
+  const goldMats: MeshStandardMaterial[] = [];
   const A5 = anchor(CHAPTERS.indexOf("process"));
-  const beadMats: MeshStandardMaterial[] = [];
   const beads = BEAD_X.map((bx) => {
-    const m = gold();
-    beadMats.push(m);
+    const m = new MeshStandardMaterial({ metalness: 1, roughness: 0.28, transparent: true });
+    goldMats.push(m);
     const b = new Mesh(new SphereGeometry(0.2, 24, 16), m);
     b.position.set(A5.x + bx, A5.y + THREAD_Y, 0);
     scene.add(b);
@@ -203,12 +231,11 @@ export function mountStory(canvas: HTMLCanvasElement, opts: { mobile: boolean })
     const a = Math.PI / 2 - (k / 48) * Math.PI * 2;
     return new Vector3(Math.cos(a) * 3.0, Math.sin(a) * 2.7, -0.8 + Math.sin(a * 2) * 0.4);
   }), true);
-  // Vòng cam kết co giãn theo cỡ logo (k) để luôn ôm sát logo, không tràn khỏi màn hình.
   const ringMesh = new Mesh(new TubeGeometry(ringCurve, 300, 0.03, RADIAL, true), threadMat);
   ringMesh.position.set(A6.x, A6.y, 0);
   scene.add(ringMesh);
 
-  // ---------- Quả chuông hoá thành form ----------
+  // ---------- Màn hình điện thoại hoá thành form ----------
   const morphMat = new MeshBasicMaterial({ transparent: true, depthWrite: false, depthTest: false });
   const morph = new Mesh(new ShapeGeometry(roundedRect(1, 1, 0.05), 6), morphMat);
   morph.renderOrder = 10;
@@ -231,42 +258,47 @@ export function mountStory(canvas: HTMLCanvasElement, opts: { mobile: boolean })
   function applyPalette() {
     palette = readPalette();
     for (const m of goldMats) { m.color.set(palette.accent); m.emissive.set(palette.accent); }
-    for (const m of wireMats) m.color.set(palette.light ? palette.accent : palette.accentHover);
+    for (const d of devices) { for (const m of d.bodyMats) m.color = new Color(bodyColor()); d.edgeMat.color.set(palette.accent); }
     glowTex.dispose();
     glowTex = glowTexture(palette);
     tipMat.map = glowTex;
     tipMat.needsUpdate = true;
     threadMat.color.set(palette.accent);
     morphMat.color.set(palette.accent);
-    scanMat.color.set(palette.accentHover);
     dust.material.color.set(palette.light ? palette.accent : palette.accentHover);
-    ambient.intensity = palette.light ? 1.2 : 0.4;
+    ambient.intensity = palette.light ? 1.1 : 0.4;
+    needs = true;
   }
   const themeObserver = new MutationObserver(applyPalette);
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-
-  // ---------- Vùng 3D ----------
-  let W = 1, H = 1, k = 1;
-  function resize() {
-    W = window.innerWidth; H = window.innerHeight;
-    renderer.setSize(W, H, false);
-    camera.aspect = W / H;
-    // Desktop: tâm vùng 3D ở 72% bề ngang (chữ chiếm bên trái). Điện thoại: tâm ở ~28% chiều cao (chữ ở dưới).
-    if (mobile) camera.setViewOffset(W, H, 0, H * 0.24, W, H);
-    else camera.setViewOffset(W, H, -W * 0.22, 0, W, H);
-    camera.updateProjectionMatrix();
-    const pxPerUnit = H / (2 * REF_DIST * Math.tan((FOV * Math.PI) / 360));
-    const zoneW = mobile ? W * 0.86 : W * 0.44, zoneH = mobile ? H * 0.27 : H * 0.62;
-    // Logo rộng ~5.2, cao ~4.6 đơn vị: co cho vừa vùng.
-    k = Math.min(zoneW / (5.2 * pxPerUnit), zoneH / (4.6 * pxPerUnit));
-    ringMesh.scale.setScalar(k);
-  }
 
   const target = new Float32Array(PARAMS);
   const current = new Float32Array(PARAMS);
   const tA = new Float32Array(PARAMS);
   const tB = new Float32Array(PARAMS);
-  const DISCRETE = new Set<number>([GI.hl, GI.bead]);
+
+  // ---------- Vùng 3D ----------
+  let W = 1, H = 1, k = 1, lensApplied = NaN;
+  function setLens(lens: number) {
+    if (Math.abs(lens - lensApplied) < 1e-3) return;
+    lensApplied = lens;
+    // Desktop: vùng 3D ở bên phải (lens 1) hoặc bên trái (lens -1). Điện thoại: luôn ở phần trên.
+    if (mobile) camera.setViewOffset(W, H, 0, H * 0.24, W, H);
+    else camera.setViewOffset(W, H, -W * 0.22 * lens, 0, W, H);
+    camera.updateProjectionMatrix();
+  }
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H;
+    lensApplied = NaN;
+    setLens(current[GI.lens] || 1);
+    const pxPerUnit = H / (2 * REF_DIST * Math.tan((FOV * Math.PI) / 360));
+    const zoneW = mobile ? W * 0.86 : W * 0.44, zoneH = mobile ? H * 0.27 : H * 0.62;
+    // Laptop mở nắp rộng ~3.7, cao ~3.3 đơn vị: co cho vừa vùng.
+    k = Math.min(zoneW / (4.4 * pxPerUnit), zoneH / (3.6 * pxPerUnit));
+    ringMesh.scale.setScalar(k);
+  }
 
   let pointerX = 0, pointerY = 0, px = 0, py = 0;
   const onPointer = (e: PointerEvent) => {
@@ -277,43 +309,90 @@ export function mountStory(canvas: HTMLCanvasElement, opts: { mobile: boolean })
 
   const v = new Vector3(), v2 = new Vector3(), fwd = new Vector3(), end = new Vector3(), ray = new Vector3();
   const g = (key: (typeof G)[number]) => current[GI[key]]!;
+  const look = new Vector3();
 
-  function apply(time: number) {
+  /** Khung chữ nhật (px) mà màn hình của thiết bị chiếm trên trang. */
+  function screenRect(d: Device) {
+    const m = d.screen.a;
+    m.updateWorldMatrix(true, false);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
+      v.set((sx * d.w) / 2, (sy * d.h) / 2, 0);
+      m.localToWorld(v);
+      v.project(camera);
+      if (v.z > 1) return null;
+      const X = (v.x * 0.5 + 0.5) * W, Y = (-v.y * 0.5 + 0.5) * H;
+      x0 = Math.min(x0, X); y0 = Math.min(y0, Y); x1 = Math.max(x1, X); y1 = Math.max(y1, Y);
+    }
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  }
+
+  function setMap(m: MeshBasicMaterial, t: Texture | null) {
+    if (m.map === t) return;
+    m.map = t;
+    m.color.set(t ? 0xffffff : 0x0a0a0d);
+    m.needsUpdate = true;
+  }
+
+  function apply(time: number, dt: number) {
     const idle = mobile ? 0 : 1;
-    camera.position.set(g("camX") + px * 0.5 * idle, g("camY") - py * 0.35 * idle, g("camZ"));
-    camera.lookAt(g("lookX"), g("lookY"), g("lookZ"));
+    setLens(g("lens"));
+    camera.position.set(g("camX") + px * 0.4 * idle, g("camY") - py * 0.3 * idle, g("camZ"));
+    look.set(g("lookX"), g("lookY"), g("lookZ"));
+    camera.lookAt(look);
+    camera.updateMatrixWorld();
 
-    logo.position.set(g("siteX"), g("siteY") + Math.sin(time * 0.6) * 0.06 * idle, g("siteZ"));
-    logo.rotation.set(g("siteRx"), g("siteRy") + Math.sin(time * 0.3) * 0.05 * idle, g("siteRz"));
-    logo.scale.setScalar(g("siteS") * k);
-    const swing = g("swing");
-    pivot.rotation.z = Math.sin(time * 6.5) * 0.14 * swing * (0.6 + 0.4 * Math.sin(time * 0.9));
-
-    const wire = g("wire"), glow = g("glow"), hl = Math.round(g("hl")), morphT = g("morph");
-    const pulse = 0.5 + 0.5 * Math.sin(time * 4);
-    for (let i = 0; i < parts.length; i++) {
-      const p = parts[i]!;
+    const shake = g("shake");
+    const buzz = shake * (Math.sin(time * 2.2) > 0.55 ? 1 : 0);
+    devices.forEach((d, i) => {
       const o = G.length + i * STRIDE;
       const c = current;
-      const bob = p.def.kind === "pixel" ? Math.sin(time * 1.2 + p.seed) * 0.05 * idle : 0;
-      p.root.position.set(p.base[0] + c[o]!, p.base[1] + c[o + 1]! + bob, p.base[2] + c[o + 2]!);
-      p.root.rotation.set(c[o + 3]!, c[o + 4]!, c[o + 5]!);
-      p.root.scale.set(Math.max(0.001, c[o + 6]!), Math.max(0.001, c[o + 7]!), Math.max(0.001, Math.min(c[o + 6]!, c[o + 7]!, 1.4)));
-      const fill = Math.max(0, Math.min(1, c[o + 8]!));
-      const lit = i === hl;
-      const m = p.mesh.material;
-      m.opacity = fill;
-      m.depthWrite = fill > 0.6;
-      p.mesh.visible = fill > 0.01 && !(p === clapper && morphT > 0.02 && morphT < 0.999);
-      m.emissiveIntensity = (p === clapper ? glow * 0.35 : 0) + (lit ? 0.12 + pulse * 0.2 : 0);
-      p.wire.material.opacity = (lit ? 0.5 + pulse * 0.5 : Math.min(1, wire * 0.85 + (1 - fill) * 0.12)) * Math.min(1, c[o + 6]! / 0.3);
+      const op = Math.max(0, Math.min(1, c[o + DK.op]!));
+      d.root.visible = op > 0.01;
+      // Vị trí so với tâm cảnh được nhân theo cỡ vùng (k) để bố cục giữ nguyên trên mọi màn hình.
+      d.root.position.set(look.x + (c[o + DK.x]! - look.x) * k, look.y + (c[o + DK.y]! - look.y) * k + Math.sin(time * 0.7 + i) * 0.05 * idle, c[o + DK.z]!);
+      const jitter = i === 1 ? Math.sin(time * 48) * 0.035 * buzz : 0;
+      d.root.rotation.set(c[o + DK.rx]!, c[o + DK.ry]! + Math.sin(time * 0.35 + i) * 0.04 * idle, c[o + DK.rz]! + jitter);
+      d.root.scale.setScalar(Math.max(0.001, c[o + DK.s]! * k));
+      if (d.lid) d.lid.rotation.x = Math.PI / 2 - Math.max(0, Math.min(1, c[o + DK.lid]!)) * (Math.PI / 2 + 0.22);
+      for (const m of d.bodyMats) { m.opacity = op; m.depthWrite = op > 0.6; }
+      d.edgeMat.opacity = 0.45 * op;
+      // Màn hình: đổi ảnh bằng cách mờ chéo (lớp b hiện dần rồi thay lớp a).
+      const s = d.screen;
+      const want = Math.round(c[o + DK.scr]!);
+      if (want !== s.cur && want !== s.next) { s.next = want; s.fade = 0; }
+      if (s.next >= 0 && texFor(s.next)) {
+        if (s.cur < 0) { s.cur = s.next; s.next = -1; }
+        else {
+          s.fade = Math.min(1, s.fade + dt / 0.35);
+          if (s.fade >= 1) { s.cur = s.next; s.next = -1; s.fade = 0; }
+        }
+      }
+      setMap(s.a.material, s.cur >= 0 ? texFor(s.cur) : null);
+      const tb = s.next >= 0 ? texFor(s.next) : null;
+      if (tb) setMap(s.b.material, tb);
+      s.a.material.opacity = op;
+      s.b.material.opacity = tb ? op * s.fade : 0;
+    });
+    // Nạp trước ảnh mà các thiết bị sắp cần (kể cả đang ẩn).
+    for (let i = 0; i < devices.length; i++) texFor(Math.round(target[G.length + i * STRIDE + DK.scr]!));
+
+    // Lớp ảnh nền: từ khung màn hình thiết bị nở ra toàn trang.
+    const back = Math.max(0, Math.min(1, g("back")));
+    const zoomImg = Math.round(g("zoomImg"));
+    if (back > 0.005 && zoomImg >= 0) {
+      if (layerSrc !== zoomImg) { layerSrc = zoomImg; layerImg.src = `/story/${SCREENS[zoomImg]}.svg`; }
+      const zt = Math.max(0, Math.min(1, g("zoom")));
+      const from = devices[Math.round(g("zoomFrom"))];
+      const r = from && zt < 0.999 ? screenRect(from) : null;
+      const e = zt * zt * (3 - 2 * zt);
+      const R = r ?? { x: 0, y: 0, w: W, h: H };
+      const x = R.x * (1 - e), y = R.y * (1 - e), w = R.w + (W - R.w) * e, h = R.h + (H - R.h) * e;
+      layer.style.cssText = `display:block;left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;opacity:${back.toFixed(3)};border-radius:${((1 - e) * 10).toFixed(1)}px`;
+      layerShade.style.opacity = (e * 0.9).toFixed(3);
+    } else if (layer.style.display !== "none") {
+      layer.style.display = "none";
     }
-    const scan = g("scan");
-    scanRing.visible = scan > 0.01;
-    const sy = Math.sin(time * 1.5);
-    scanRing.position.y = 0.3 + sy * 1.3;
-    scanRing.scale.setScalar(1.05 - sy * 0.22);
-    scanMat.opacity = scan;
 
     // Sợi chỉ: vẽ tới `draw`, đầu kim phát sáng.
     const draw = Math.max(0.0005, Math.min(1, g("draw")));
@@ -322,29 +401,30 @@ export function mountStory(canvas: HTMLCanvasElement, opts: { mobile: boolean })
     tip.position.copy(v); tipCore.position.copy(v);
     tip.scale.setScalar(0.9 + Math.sin(time * 3) * 0.1);
 
-    // Hạt quy trình: sáng dần tới bước hiện tại.
     const bead = Math.round(g("bead"));
     beads.forEach((b, kk) => {
       const on = kk <= bead && bead >= 0;
       b.scale.setScalar(kk === bead ? 1.5 + Math.sin(time * 3) * 0.1 : on ? 1.1 : 0.75);
-      beadMats[kk]!.emissiveIntensity = on ? (kk === bead ? 0.6 : 0.2) : 0;
-      beadMats[kk]!.opacity = on ? 1 : 0.45;
+      goldMats[kk]!.emissiveIntensity = on ? (kk === bead ? 0.6 : 0.2) : 0;
+      goldMats[kk]!.opacity = on ? 1 : 0.45;
     });
 
-    // Vòng cam kết khép dần.
     const ring = Math.max(0, Math.min(1, g("ring")));
     ringMesh.visible = ring > 0.01;
     ringMesh.geometry.setDrawRange(0, Math.floor(ring * 300) * RADIAL * 6);
 
-    // Quả chuông bay tới đúng khung form trên trang và hoá thành form.
-    morph.visible = morphT > 0.01 && morphT < 0.999;
+    // Màn hình chat trên điện thoại bay tới đúng khung form trên trang và hoá thành form.
+    const morphT = g("morph");
+    const phone = devices[1]!;
+    morph.visible = morphT > 0.01 && morphT < 0.999 && phone.root.visible;
     if (morph.visible) {
-      clapper.mesh.getWorldPosition(v);
-      const startS = 0.72 * logo.scale.x;
+      phone.screen.a.getWorldPosition(v);
+      const s0 = phone.root.scale.x;
+      const startW = phone.w * s0, startH = phone.h * s0;
       camera.getWorldDirection(fwd);
       const D = v2.copy(v).sub(camera.position).dot(fwd);
       const el = document.querySelector<HTMLElement>("[data-morph-target]");
-      let endW = startS, endH = startS;
+      let endW = startW, endH = startH;
       end.copy(v);
       if (el) {
         const r = el.getBoundingClientRect();
@@ -357,8 +437,8 @@ export function mountStory(canvas: HTMLCanvasElement, opts: { mobile: boolean })
       const t = morphT * morphT * (3 - 2 * morphT);
       morph.position.lerpVectors(v, end, t);
       morph.quaternion.copy(camera.quaternion);
-      morph.scale.set(startS + (endW - startS) * t, startS + (endH - startS) * t, 1);
-      morphMat.opacity = morphT < 0.7 ? 0.9 : Math.max(0, 1 - (morphT - 0.7) / 0.3) * 0.9;
+      morph.scale.set(startW + (endW - startW) * t, startH + (endH - startH) * t, 1);
+      morphMat.opacity = morphT < 0.7 ? 0.85 : Math.max(0, 1 - (morphT - 0.7) / 0.3) * 0.85;
     }
 
     dust.material.opacity = Math.min(1, g("dust") * 0.45);
@@ -366,26 +446,29 @@ export function mountStory(canvas: HTMLCanvasElement, opts: { mobile: boolean })
     canvas.style.opacity = String(Math.max(0, Math.min(1, g("fade"))));
   }
 
-  let raf = 0, last = performance.now(), first = true, needs = true;
+  let raf = 0, last = performance.now(), first = true;
   function frame(now: number) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     direct(store.state, store.audit, store.morph, u, tA, tB, target);
     const kk = first ? 1 : 1 - Math.exp(-dt * 4);
+    // Zoom bám sát cuộn hơn để ảnh nở ra đúng theo tay người xem.
+    const kz = first ? 1 : 1 - Math.exp(-dt * 10);
     first = false;
     let moved = 0;
     for (let i = 0; i < PARAMS; i++) {
-      if (DISCRETE.has(i)) { current[i] = target[i]!; continue; }
+      if (DISCRETE.has(i)) { if (current[i] !== target[i]) { current[i] = target[i]!; moved = 1; } continue; }
       const d = target[i]! - current[i]!;
-      current[i] = current[i]! + d * kk;
+      current[i] = current[i]! + d * (i === GI.zoom || i === GI.back ? kz : kk);
       if (Math.abs(d) > moved) moved = Math.abs(d);
     }
     px += (pointerX - px) * (1 - Math.exp(-dt * 3));
     py += (pointerY - py) * (1 - Math.exp(-dt * 3));
-    // Điện thoại: chỉ vẽ khi có thay đổi (tiết kiệm pin), trừ lúc chuông đang rung / đang quét.
-    if (!mobile || moved > 1e-4 || needs || g("swing") > 0.01 || g("scan") > 0.01) {
-      apply(now / 1000);
+    // Điện thoại: chỉ vẽ khi có thay đổi (tiết kiệm pin), trừ lúc đang rung / đổi ảnh màn hình.
+    const fading = devices.some((d) => d.screen.next >= 0);
+    if (!mobile || moved > 1e-4 || needs || fading || g("shake") > 0.01) {
+      apply(now / 1000, dt);
       renderer.render(scene, camera);
       needs = false;
     }
@@ -410,9 +493,11 @@ export function mountStory(canvas: HTMLCanvasElement, opts: { mobile: boolean })
       window.removeEventListener("pointermove", onPointer);
       document.removeEventListener("visibilitychange", onVisibility);
       themeObserver.disconnect();
+      layer.remove();
       glowTex.dispose();
       envTex.dispose();
       pmrem.dispose();
+      texCache.forEach((t) => t.dispose());
       scene.traverse((o: Object3D) => {
         const m = o as Partial<Mesh>;
         m.geometry?.dispose();
