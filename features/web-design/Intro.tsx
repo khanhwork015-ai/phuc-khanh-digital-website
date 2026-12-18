@@ -26,7 +26,8 @@ export function Intro({ d }: { d: Dict }) {
       ref.current?.classList.add("is-skipping");
       window.setTimeout(end, 260);
     };
-    const t = window.setTimeout(end, DURATION);
+    // CSS chạy từ lần vẽ đầu, còn JS có thể nạp muộn (nhất là bản dev): chỉ chờ phần còn lại của intro.
+    const t = window.setTimeout(end, Math.max(300, DURATION + 150 - performance.now()));
     const opts = { passive: true } as const;
     const onKey = (e: KeyboardEvent) => { if (e.key !== "Tab") skip(); };
     window.addEventListener("wheel", skip, opts);
@@ -40,7 +41,8 @@ export function Intro({ d }: { d: Dict }) {
       window.removeEventListener("pointerdown", skip);
       window.removeEventListener("keydown", onKey);
     }
-    return () => { off(); root.classList.remove("intro-on"); };
+    // Không gỡ intro-on khi dọn effect: React dev (StrictMode) gắn → dọn → gắn lại, gỡ ở đây làm intro tắt sớm.
+    return off;
   }, []);
 
   return (

@@ -132,7 +132,8 @@ html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-fg
 /* ---------- Intro mở màn (kịch bản A): 0–1,2s chuông rung · 1,2–2,2s sợi chỉ + chữ · 2,2–3,2s xé đôi màn ---------- */
 .intro { display: none; }
 html.intro-on { overflow: hidden; }
-html.intro-on .intro { display: block; position: fixed; inset: 0; z-index: 100; pointer-events: auto; --seam: 56%; }
+html.intro-on .intro { display: block; position: fixed; inset: 0; z-index: 100; pointer-events: auto; --seam: 56%; animation: intro-gone 0s linear 3.25s forwards; }
+@keyframes intro-gone { to { visibility: hidden; pointer-events: none; } }
 html.intro-on .rise, html.intro-on .typed-text, html.intro-on .chapter-line { animation-play-state: paused; }
 .intro-half { position: absolute; inset-inline: 0; background: radial-gradient(120% 80% at 50% var(--glow-y), #1a140b 0%, #09090b 55%); overflow: hidden; }
 .intro-top { top: 0; height: var(--seam); --glow-y: 100%; overflow: visible; z-index: 2; display: flex; align-items: flex-end; justify-content: center; animation: intro-up 1s cubic-bezier(.7, 0, .2, 1) 2.2s both; }
