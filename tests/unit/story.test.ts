@@ -152,3 +152,19 @@ describe("i18n", () => {
     expect(Object.keys(PIN_VH).every((k) => (CHAPTERS as readonly string[]).includes(k))).toBe(true);
   });
 });
+
+describe("tự chạy nhịp", () => {
+  it("chạy qua đủ mọi nhịp rồi dừng ở nhịp cuối, chưa hiện câu nối", async () => {
+    const { autoProgress, autoEnd } = await import("@/features/web-design/story/timeline");
+    for (const id of CHAPTERS) {
+      const n = STEPS[id];
+      if (n < 2) continue;
+      const seen = new Set<number>();
+      for (let i = 0; i <= 100; i++) seen.add(stepOf(autoProgress(n, i / 100, 0), n));
+      expect(seen.size).toBe(n);
+      expect(autoEnd(n)).toBeLessThan(0.86);
+      expect(autoProgress(n, 1, 0)).toBe(autoEnd(n));
+      expect(autoProgress(n, 1, 1)).toBe(1);
+    }
+  });
+});

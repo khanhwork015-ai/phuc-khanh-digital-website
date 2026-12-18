@@ -7,7 +7,22 @@ export type ChapterId = (typeof CHAPTERS)[number];
 /** Số "nhịp" trong mỗi chương: mỗi nhịp ứng với một ý nội dung và một trạng thái 3D. */
 export const STEPS: Record<ChapterId, number> = { hero: 1, problem: 3, audit: 1, services: 3, deliverables: 5, process: 5, trust: 3, faq: 1, contact: 1 };
 /** Chương được ghim (sticky) và độ dài cuộn tính theo chiều cao màn hình. Chương không ghim cuộn tự nhiên. */
-export const PIN_VH: Partial<Record<ChapterId, number>> = { hero: 190, problem: 330, services: 320, deliverables: 400, process: 420, trust: 280 };
+export const PIN_VH: Partial<Record<ChapterId, number>> = { hero: 190, problem: 170, services: 170, deliverables: 175, process: 175, trust: 165 };
+
+/**
+ * Tự chạy nhịp: chương ghim có nhiều nhịp sẽ dừng cuộn khi chạm đầu màn hình, tự chạy hết các nhịp theo thời gian,
+ * rồi mới cho cuộn tiếp. Phần cuộn còn lại của chương chỉ dùng cho câu nối và chuyển cảnh.
+ */
+export const AUTO_STEP_MS = 1000;
+/** Tiến độ của chương khi đã chạy xong mọi nhịp (đứng ở đầu nhịp cuối, chưa hiện câu nối). */
+export function autoEnd(steps: number) {
+  return Math.min(0.82, (steps - 1) / steps + 0.02);
+}
+/** Tiến độ hiệu lực: t = phần thời gian tự chạy đã qua (0..1), scroll = tiến độ cuộn sau khi mở khoá (0..1). */
+export function autoProgress(steps: number, t: number, scroll: number) {
+  const a = autoEnd(steps);
+  return t < 1 ? a * clamp(t) : a + (1 - a) * clamp(scroll);
+}
 
 export type Rect = { top: number; height: number };
 export type TimelineState = {
