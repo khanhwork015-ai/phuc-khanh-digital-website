@@ -61,6 +61,7 @@ export type Dict = {
     };
   };
   /** Footer theo bố cục và thông tin liên hệ trên phuckhanh.digital (đọc 2026-12-18). */
+  intro: { skip: string };
   quick: { title: string; open: string; close: string; call: string; zalo: string; messenger: string; email: string };
   footer: {
     line: string;

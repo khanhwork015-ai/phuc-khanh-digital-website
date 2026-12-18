@@ -7,6 +7,7 @@ import { LeadForm } from "./LeadForm";
 import { RevealObserver } from "./Reveal";
 import { SiteFooter } from "./SiteFooter";
 import { QuickContact } from "./QuickContact";
+import { Intro } from "./Intro";
 import { SiteHeader } from "./SiteHeader";
 import { StoryStage } from "./story/StoryStage";
 import { Timeline } from "./story/Timeline";
@@ -74,6 +75,7 @@ const body = "text-lg leading-relaxed text-fg/80 md:text-xl";
 export function WebDesignPage({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
   return (
     <>
+      <Intro d={d} />
       <SiteHeader d={d} locale={locale} />
 
       <StoryStage />
