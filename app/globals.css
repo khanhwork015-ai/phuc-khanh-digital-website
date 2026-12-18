@@ -274,5 +274,8 @@ html:not(.js) .faq-a { grid-template-rows: 1fr; opacity: 1; }
   .story .chapter[data-pin] .swap > * { filter: none; }
   .story .chapter[data-pin] .fx-in .wi { filter: none; }
   .zoom-layer { box-shadow: none; }
+  /* Bớt chuyển động: chữ hiện cả dòng một lần thay vì từng chữ, ý nội dung chỉ mờ dần tại chỗ. */
+  .story .chapter[data-pin] .fx-in .wi { transform: none; transition: opacity 0.35s ease; transition-delay: 0s; }
+  .story .chapter[data-pin] .swap > *, .story .chapter[data-pin] .swap > .is-past { transform: none; transition: opacity 0.35s ease; }
 }
 
