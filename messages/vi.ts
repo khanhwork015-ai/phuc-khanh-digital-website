@@ -31,7 +31,6 @@ export const vi: Dict = {
     },
     thread: "Một website tốt là sợi chỉ dẫn khách đi từ “đây là ai?” đến “liên hệ ngay”.",
   },
-  draftNotice: "Bản nháp nội bộ, nội dung chưa được duyệt.",
   hero: {
     eyebrow: "Thiết kế website",
     title: "Website giúp khách hiểu bạn làm gì — và biết cách liên hệ.",

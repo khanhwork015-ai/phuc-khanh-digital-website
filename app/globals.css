@@ -52,7 +52,7 @@ body { background: var(--color-canvas); color: var(--color-fg); }
 /* ---------- Chế độ kể chuyện (FR-07/FR-08) ----------
    Không chiếm quyền cuộn: chỉ dùng position: sticky. Lớp .story do script đầu trang gắn khi có thể chạy 3D.
    Không có .story (giảm chuyển động, không WebGL, không JS) → nội dung xếp dọc bình thường. */
-:root { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --header-h: 5.25rem; }
+:root { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --header-h: 4rem; }
 html { scroll-behavior: smooth; }
 section[id] { scroll-margin-top: var(--header-h); }
 
@@ -266,3 +266,13 @@ html:not(.js) .faq-a { grid-template-rows: 1fr; opacity: 1; }
   .js .typed::after { display: none !important; }
   .js .chapter-line { transform: none !important; }
 }
+
+/* Điện thoại / tablet: bỏ các hiệu ứng tốn GPU nhất khi cuộn (làm mờ nền kính, làm mờ từng chữ) — nhìn gần như cũ, nhẹ hơn nhiều. */
+@media (pointer: coarse), (max-width: 1100px) {
+  .chapter-label, .step-count { backdrop-filter: none; -webkit-backdrop-filter: none; background: color-mix(in srgb, var(--color-canvas) 82%, transparent); }
+  .site-header.backdrop-blur-xl, .site-header[class*="backdrop-blur"] { backdrop-filter: none; -webkit-backdrop-filter: none; background-color: color-mix(in srgb, var(--color-canvas) 94%, transparent); }
+  .story .chapter[data-pin] .swap > * { filter: none; }
+  .story .chapter[data-pin] .fx-in .wi { filter: none; }
+  .zoom-layer { box-shadow: none; }
+}
+

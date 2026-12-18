@@ -12,6 +12,8 @@ export function Timeline() {
     const els = CHAPTERS.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
     const items = els.map((el) => Array.from(el.querySelectorAll<HTMLElement>("[data-s]")));
     const lastStep = els.map(() => -1);
+    const lastP: string[] = els.map(() => "");
+    const lastBridge: boolean[] = els.map(() => false);
     const morphTarget = document.querySelector<HTMLElement>("[data-morph-target]");
     const contact = document.getElementById("contact");
     // Chữ "sáng dần theo cuộn": cuộn tới đâu, từ sáng tới đó (--sp 0..1).
@@ -27,10 +29,13 @@ export function Timeline() {
       const st = computeTimeline(rects.map((r) => ({ top: r.top, height: r.height })), pinned, vh);
       els.forEach((el, k) => {
         const p = st.ps[k] ?? 0;
-        el.style.setProperty("--p", p.toFixed(4));
+        // Chỉ ghi khi đổi: mỗi lần ghi biến CSS là tính lại style cả chương.
+        const pv = p.toFixed(3);
+        if (pv !== lastP[k]) { lastP[k] = pv; el.style.setProperty("--p", pv); }
         const id = el.id as ChapterId;
         const step = stepOf(p, STEPS[id]);
-        el.classList.toggle("is-bridge", p > 0.8);
+        const br = p > 0.8;
+        if (br !== lastBridge[k]) { lastBridge[k] = br; el.classList.toggle("is-bridge", br); }
         if (step !== lastStep[k]) {
           lastStep[k] = step;
           el.dataset.step = String(step);
@@ -44,15 +49,18 @@ export function Timeline() {
       if (morphTarget) {
         const r = morphTarget.getBoundingClientRect();
         store.morph = Math.min(1, Math.max(0, (vh * 0.95 - r.top) / (vh * 0.55)));
-        contact?.style.setProperty("--m", store.morph.toFixed(4));
+        const mv = store.morph.toFixed(3);
+        if (contact && contact.style.getPropertyValue("--m") !== mv) contact.style.setProperty("--m", mv);
       }
       for (const el of scrubs) {
         const r = el.getBoundingClientRect();
         if (r.bottom < -vh || r.top > vh * 2) continue;
-        const sp = Math.min(1, Math.max(0, (vh * 0.92 - r.top) / (vh * 0.45)));
-        el.style.setProperty("--sp", sp.toFixed(3));
+        const sp = Math.min(1, Math.max(0, (vh * 0.92 - r.top) / (vh * 0.45))).toFixed(2);
+        if (el.style.getPropertyValue("--sp") !== sp) el.style.setProperty("--sp", sp);
       }
-      root.dataset.chapter = CHAPTERS[st.i];
+      // Đổi thuộc tính trên <html> làm tính lại style toàn trang: chỉ ghi khi sang chương khác.
+      const ch = CHAPTERS[st.i];
+      if (ch && root.dataset.chapter !== ch) root.dataset.chapter = ch;
       store.set(st);
     };
     const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };

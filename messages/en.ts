@@ -30,7 +30,6 @@ export const en: Dict = {
     },
     thread: "A good website is a thread that leads visitors from “who is this?” to “let’s talk”.",
   },
-  draftNotice: "Internal draft — content not yet approved.",
   hero: {
     eyebrow: "Web design",
     title: "A website that tells customers what you do — and how to reach you.",
