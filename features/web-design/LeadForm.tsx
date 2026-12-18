@@ -79,7 +79,7 @@ export function LeadForm({ f, locale }: { f: Dict["contact"]["form"]; locale: "v
     );
   }
 
-  const field = "mt-1 block w-full rounded-lg border border-line-strong bg-surface px-3 py-2.5 text-fg placeholder:text-fg-3";
+  const field = "mt-2 block w-full rounded-xl border border-line-strong bg-canvas/70 px-4 py-3 text-base text-fg transition-colors placeholder:text-fg-3 hover:border-line-accent focus:border-accent focus:outline-none";
   const err = (name: string) =>
     fieldErrors[name] ? <p id={`${name}-error`} className="mt-1 text-sm text-ivory">{fieldErrors[name]}</p> : null;
   const describedBy = (name: string, hint?: boolean) =>
@@ -90,54 +90,54 @@ export function LeadForm({ f, locale }: { f: Dict["contact"]["form"]; locale: "v
       noValidate
       onSubmit={onSubmit}
       onFocus={() => { if (!startedRef.current) { startedRef.current = true; track("form_start", { locale }); } }}
-      className="grid gap-4"
+      className="grid gap-5 md:grid-cols-2"
     >
       <div>
-        <label htmlFor="name">{f.name} <span className="text-fg-3">({f.optional})</span></label>
+        <label htmlFor="name" className="text-sm font-medium text-fg/85">{f.name} <span className="text-fg-3">({f.optional})</span></label>
         <input id="name" name="name" autoComplete="name" maxLength={100} className={field} aria-invalid={!!fieldErrors.name} aria-describedby={describedBy("name")} />
         {err("name")}
       </div>
       <div>
-        <label htmlFor="phone">{f.phone}</label>
+        <label htmlFor="phone" className="text-sm font-medium text-fg/85">{f.phone}</label>
         <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required className={field} aria-invalid={!!fieldErrors.phone} aria-describedby={describedBy("phone", true)} />
         <p id="phone-hint" className="mt-1 text-sm text-fg-3">{f.phoneHint}</p>
         {err("phone")}
       </div>
       <div>
-        <label htmlFor="websiteUrl">{f.website} <span className="text-fg-3">({f.optional})</span></label>
+        <label htmlFor="websiteUrl" className="text-sm font-medium text-fg/85">{f.website} <span className="text-fg-3">({f.optional})</span></label>
         <input id="websiteUrl" name="websiteUrl" type="url" inputMode="url" maxLength={2048} className={field} aria-invalid={!!fieldErrors.websiteUrl} aria-describedby={describedBy("websiteUrl", true)} />
         <p id="websiteUrl-hint" className="mt-1 text-sm text-fg-3">{f.websiteHint}</p>
         {err("websiteUrl")}
       </div>
       <div>
-        <label htmlFor="service">{f.service}</label>
+        <label htmlFor="service" className="text-sm font-medium text-fg/85">{f.service}</label>
         <select id="service" name="service" defaultValue="unsure" className={field}>
           {SERVICES.map((s) => <option key={s} value={s}>{f.serviceOptions[s]}</option>)}
         </select>
       </div>
-      <div>
-        <label htmlFor="message">{f.message} <span className="text-fg-3">({f.optional})</span></label>
+      <div className="md:col-span-2">
+        <label htmlFor="message" className="text-sm font-medium text-fg/85">{f.message} <span className="text-fg-3">({f.optional})</span></label>
         <textarea id="message" name="message" rows={4} maxLength={2000} className={field} aria-invalid={!!fieldErrors.message} aria-describedby={describedBy("message")} />
         {err("message")}
       </div>
       <div className="absolute -left-[9999px]" aria-hidden="true">
-        <label htmlFor="company">Company</label>
+        <label htmlFor="company" className="text-sm font-medium text-fg/85">Company</label>
         <input id="company" name="company" tabIndex={-1} autoComplete="off" />
       </div>
-      <div>
+      <div className="md:col-span-2">
         <label className="flex items-start gap-3">
           <input type="checkbox" name="consent" className="mt-1 size-5 accent-accent" aria-invalid={!!fieldErrors.consent} aria-describedby={describedBy("consent")} />
           <span className="text-sm text-fg-2">{f.consent} <a href={f.privacyHref} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-fg">{f.privacyLink}</a>.</span>
         </label>
         {err("consent")}
       </div>
-      <div aria-live="assertive" className="min-h-6">
+      <div aria-live="assertive" className="min-h-6 md:col-span-2">
         {formError ? <p role="alert" className="text-ivory">{formError}</p> : null}
       </div>
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="min-h-11 rounded-lg bg-accent px-6 py-3 font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-60"
+        className="min-h-12 rounded-xl bg-accent px-8 py-3.5 text-lg font-semibold text-on-accent transition-colors hover:bg-accent-hover disabled:opacity-60 md:col-span-2 md:justify-self-start"
       >
         {status === "submitting" ? f.submitting : f.submit}
       </button>

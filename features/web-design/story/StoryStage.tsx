@@ -69,8 +69,12 @@ export function StoryStage() {
   }, []);
 
   return (
-    <div aria-hidden="true" className={`scene-stage pointer-events-none fixed inset-0 z-0 ${ready ? "is-ready" : ""}`}>
-      <canvas ref={canvasRef} className="block h-full w-full" />
-    </div>
+    <>
+      <div aria-hidden="true" className={`scene-stage pointer-events-none fixed inset-0 z-0 ${ready ? "is-ready" : ""}`}>
+        <canvas ref={canvasRef} className="block h-full w-full" />
+      </div>
+      {/* Lớp nền mờ sau cột chữ: sợi chỉ / bụi sáng đi ngang qua cũng không làm rối chữ. */}
+      <div aria-hidden="true" className="scene-scrim pointer-events-none fixed inset-0 z-[1]" />
+    </>
   );
 }

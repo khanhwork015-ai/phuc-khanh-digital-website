@@ -11,7 +11,7 @@ export const vi: Dict = {
   nav: { skip: "Bỏ qua tới nội dung", switchLabel: "Đổi ngôn ngữ", switchHref: "/en/web-design", switchText: "EN", switchAria: "Xem trang bằng tiếng Anh", themeToggle: "Đổi giao diện sáng/tối" },
   scenes: {
     rail: "Các phần của trang",
-    hint: "Cuộn để xem một website được dựng lên",
+    hint: "Cuộn xuống để bắt đầu",
     chapters: { hero: "Mở đầu", problem: "Vấn đề", audit: "Tự kiểm tra", services: "Dịch vụ", deliverables: "Bàn giao", process: "Quy trình", trust: "Cam kết", faq: "Hỏi đáp", contact: "Liên hệ" },
     bridges: {
       hero: "Nhưng phần lớn website lại khiến khách lạc đường.",

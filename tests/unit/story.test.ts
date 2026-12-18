@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BLOCKS, G, GI, PARAMS, STRIDE, direct, writeScene } from "@/features/web-design/story/director";
+import { G, GI, PARAMS, PARTS, PI_, STRIDE, direct, writeScene } from "@/features/web-design/story/director";
 import { threadPath } from "@/features/web-design/story/thread";
 import { CHAPTERS, PIN_VH, STEPS, chapterProgress, computeTimeline, stepOf } from "@/features/web-design/story/timeline";
 import { vi } from "@/messages/vi";
@@ -49,12 +49,23 @@ describe("đạo diễn 3D", () => {
     }
   });
 
-  it("mỗi ý trong chương Vấn đề làm hỏng một phần khác của trang web", () => {
+  it("mỗi ý trong chương Vấn đề làm hỏng một phần khác của logo", () => {
     const hl = [0.1, 0.5, 0.9].map((p) => writeScene(buf(), "problem", p, null, 0)[GI.hl]);
     expect(new Set(hl).size).toBe(3);
-    const cta = BLOCKS.findIndex((b) => b.kind === "cta");
+    const c = G.length + PI_.clapper! * STRIDE;
+    const first = writeScene(buf(), "problem", 0.1, null, 0);
     const last = writeScene(buf(), "problem", 0.9, null, 0);
-    expect(last[G.length + cta * STRIDE + 8]).toBeLessThan(0.5); // nút liên hệ chìm
+    expect(first[c + 1]).toBe(0);
+    expect(last[c + 1]).toBeLessThan(-1); // quả chuông rơi: không còn cách liên hệ
+    expect(last[c + 8]).toBeLessThan(0.5);
+  });
+
+  it("bàn giao lắp dần: nhịp đầu chỉ có thân chuông, nhịp cuối đủ logo", () => {
+    const fills = (p: number) => PARTS.map((_, i) => writeScene(buf(), "deliverables", p, null, 0)[G.length + i * STRIDE + 8]!);
+    const a = fills(0.05), z = fills(0.99);
+    expect(a[PI_.bell!]).toBe(1);
+    expect(a[PI_.P!]).toBe(0);
+    expect(z.every((f) => f === 1)).toBe(true);
   });
 
   it("lựa chọn tự kiểm tra đổi trạng thái trang web", () => {
@@ -80,12 +91,13 @@ describe("đạo diễn 3D", () => {
     }
   });
 
-  it("cảnh liên hệ: nút liên hệ là thứ duy nhất còn lại", () => {
+  it("cảnh liên hệ: chuông rung, quả chuông hoá thành form theo cuộn", () => {
     const out = writeScene(buf(), "contact", 0.5, null, 1, 0.3);
-    BLOCKS.forEach((b, i) => {
-      const sx = out[G.length + i * STRIDE + 6]!;
-      if (b.kind === "cta") expect(sx).toBeGreaterThan(1); else expect(sx).toBeLessThan(0.5);
-    });
+    expect(out[GI.swing]).toBe(1);
+    expect(out[GI.morph]).toBeCloseTo(0.3);
+    expect(out[GI.glow]).toBeGreaterThan(1);
+    const full = writeScene(buf(), "contact", 0.5, null, 1, 4);
+    expect(full[GI.morph]).toBe(1);
   });
 
   it("sợi chỉ có điểm vào/ra cho từng chương, tăng dần", () => {

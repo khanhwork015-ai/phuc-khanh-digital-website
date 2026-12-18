@@ -10,7 +10,7 @@ export const en: Dict = {
   nav: { skip: "Skip to content", switchLabel: "Change language", switchHref: "/thiet-ke-website", switchText: "VI", switchAria: "View this page in Vietnamese", themeToggle: "Toggle light/dark theme" },
   scenes: {
     rail: "Page sections",
-    hint: "Scroll to watch a website come together",
+    hint: "Scroll to begin",
     chapters: { hero: "Intro", problem: "Problem", audit: "Self-check", services: "Services", deliverables: "Deliverables", process: "Process", trust: "Promise", faq: "FAQ", contact: "Contact" },
     bridges: {
       hero: "Yet most websites leave visitors lost.",

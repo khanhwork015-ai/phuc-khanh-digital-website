@@ -90,3 +90,31 @@ PO nhận xét bản v1 vẫn là "gắn thêm 3D chạy theo cuộn", chưa có
 - E06: thay khối hình học bằng mô hình GLB do 3D Artist dựng (Draco/Meshopt, ≤ 1,5 MB), giữ nguyên kịch bản `states.ts`.
 - Lighthouse/axe/e2e trên thiết bị thật (môi trường cloud chỉ có GPU phần mềm SwiftShader nên không đo FPS thật).
 - Môi trường quanh nhân vật mới chỉ là nền tối + bụi sáng; oryzo đổi cả không gian (bàn làm việc, studio). Bước sau có thể dựng 2–3 không gian (quầy cửa hàng, màn hình điện thoại trong tay) bằng GLB.
+
+## 6. v3 (2026-12-18): logo PKD làm nhân vật 3D, chia vùng chữ / 3D
+
+Phản hồi PO lúc 05:52: chuyển động ổn, nhưng 3D đè lên chữ, chữ nhỏ và bị đóng khung, FAQ không có chuyển động, phần liên hệ xấu. PO cho phép dùng logo PKD làm 3D.
+
+**Chia vùng (không còn chồng lấn)**
+- Desktop: chữ nằm trong một cột bên trái (tối đa `min(38rem, 44vw)`), logo 3D ở vùng phải (tâm ở 72% bề ngang, lệch ống kính bằng `camera.setViewOffset`, không méo phối cảnh). Cỡ logo co theo vùng (44% × 62% màn hình).
+- Điện thoại: logo ở ~40% phía trên, chữ ở phần dưới. Ở các chương không ghim (Tự kiểm tra, Hỏi đáp, Liên hệ) logo mờ xuống để chữ cuộn qua luôn rõ.
+- Lớp nền mờ cố định sau cột chữ: sợi chỉ hoặc bụi sáng đi ngang cũng không làm rối chữ.
+
+**Logo chuông PKD dựng bằng hình khối** (không dùng ảnh, không đổi logo gốc): thân chuông (lathe), vành, quai, vòng quỹ đạo, quả chuông, chữ P/K nghiêng, 3 ô pixel. Vàng kim loại phản chiếu môi trường studio dựng sẵn của three.js (RoomEnvironment).
+
+**Kịch bản theo logo** (`story/director.ts`)
+| Chương | Logo làm gì |
+|---|---|
+| Mở đầu | Logo nguyên vẹn, xoay nhẹ về chính diện |
+| Vấn đề | 3 nhịp: chữ PK trôi mất → logo bị ép chật → quả chuông rơi (không còn cách liên hệ) |
+| Tự kiểm tra | Khung dây + tia quét; lựa chọn đổi logo (chỉ còn thân / bị lệch / quả chuông phóng to) |
+| Dịch vụ | 3 ô pixel lớn lên thành 3 khối dịch vụ (ngang, dọc, vuông), khối đang nói tới ở giữa |
+| Bàn giao | Lắp dần: thân + vành → quỹ đạo → quai → quả chuông → chữ và pixel |
+| Quy trình | Phác (khung dây) → khung → hoàn thiện → kiểm tra (tia quét) → bàn giao (sáng), 5 hạt trên sợi chỉ |
+| Cam kết | Sợi chỉ khép thành vòng quanh logo |
+| Hỏi đáp | Logo lùi lại, mờ |
+| Liên hệ | Chuông rung, quả chuông phát sáng rồi bay tới và hoá thành form |
+
+**Chữ**: H2 36–48 px, ý chính 24–30 px, thân 18–20 px, màu chữ chính 80% thay vì xám nhạt; bỏ khung thẻ ở Dịch vụ, Cam kết, kết quả Tự kiểm tra. FAQ thành accordion (nút `aria-expanded`, mở/đóng bằng `grid-template-rows`, dấu + xoay thành −, một câu mở một lúc). Form liên hệ 2 cột, ô nhập lớn hơn, số điện thoại hiện cạnh nút Zalo.
+
+Bằng chứng: `evidence/e05-motion-3d/v3-*.png` (desktop 1440, điện thoại 390, sáng, giảm chuyển động), video ở project files `PKD_E05_3D/v3/story-scroll-v3.mp4`.
