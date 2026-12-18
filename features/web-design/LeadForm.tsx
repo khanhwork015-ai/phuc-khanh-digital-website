@@ -113,10 +113,10 @@ export function LeadForm({ f, locale }: { f: Dict["contact"]["form"]; locale: "v
       </div>
       <fieldset className="sm:col-span-2">
         <legend className={label}>{f.service}</legend>
-        <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-4">
+        <div className="mt-2 grid grid-cols-2 gap-2">
           {SERVICES.map((s) => (
-            <label key={s} className="flex h-12 cursor-pointer items-center justify-center rounded-xl border border-line bg-canvas px-3 text-center text-[13.5px] leading-tight text-fg-2 transition-colors hover:border-line-strong has-checked:border-accent has-checked:bg-accent-muted has-checked:text-fg has-focus-visible:outline-2 has-focus-visible:outline-accent">
-              <input type="radio" name="service" value={s} defaultChecked={s === "unsure"} className="sr-only" />
+            <label key={s} className="flex h-12 cursor-pointer items-center justify-center rounded-xl border border-line bg-canvas px-3 text-center text-[14px] leading-tight sm:whitespace-nowrap text-fg-2 transition-colors hover:border-line-strong has-checked:border-accent has-checked:bg-accent-muted has-checked:text-fg has-focus-visible:outline-2 has-focus-visible:outline-accent">
+              <input type="radio" name="service" value={s} className="sr-only" />
               {f.serviceOptions[s]}
             </label>
           ))}
