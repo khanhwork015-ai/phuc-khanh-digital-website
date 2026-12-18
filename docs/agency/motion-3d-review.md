@@ -123,7 +123,7 @@ Bằng chứng: `evidence/e05-motion-3d/v3-*.png` (desktop 1440, điện thoại
 
 PO duyệt hướng làm v4 lúc 06:28 (doc "Hướng làm v4 trang Thiết kế website", chọn phương án A).
 
-- **Nhân vật 3D**: laptop (nắp mở theo cuộn), điện thoại, tablet dựng bằng ExtrudeGeometry, màn hình là ảnh SVG tự vẽ (`public/story/`, sinh bằng `tools/story-art/gen.py`). Khách hàng trong ảnh là giả định "Mây Bakery" để minh hoạ, không phải case thật.
+- **Nhân vật 3D**: laptop (nắp mở theo cuộn), điện thoại, tablet dựng bằng ExtrudeGeometry, màn hình là ảnh SVG tự vẽ (`public/story/`, sinh bằng `tools/story-art/gen.py`). Nội dung ảnh là của chính Phúc Khánh Digital (PO yêu cầu 07:03): logo gốc nhúng nguyên vẹn, câu chữ lấy từ messages/vi.ts, tên miền phuckhanh.digital, số 0886 684 778. Ban đầu dùng khách giả định, đã bỏ.
 - **Đổi bên**: `lens` theo chương lệch ống kính bằng `camera.setViewOffset`; chương Vấn đề đưa 3D sang trái và chữ sang phải (`data-side="right"`), nền mờ đổi chiều theo.
 - **3 cú zoom toàn trang**: hero → Vấn đề (laptop → ảnh phố đêm), Dịch vụ → Bàn giao (tablet → bàn bàn giao), Quy trình → Cam kết (laptop → giấy "Chủ sở hữu: Bạn"). Lớp ảnh DOM nằm dưới canvas, bắt đầu đúng khung màn hình chiếu ra trang rồi nở kín trang; camera chỉ rời đi sau khi ảnh đã kín trang. Lớp phủ màu nền phía cột chữ giữ chữ rõ ở cả theme sáng/tối.
 - **Chữ**: tiêu đề từng chữ trồi lên (`fx-rise`), câu nối sáng dần theo cuộn (`fx-scrub`), ý đang đọc trượt ngang + rõ dần (`fx-in`), nhãn chương gõ chữ (`Typed`). Tắt hết khi giảm chuyển động.

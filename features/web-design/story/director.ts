@@ -1,6 +1,6 @@
 // "Đạo diễn" của câu chuyện 3D: từ vị trí cuộn (chương, nhịp) ra toàn bộ trạng thái cảnh.
-// v4: nhân vật là các thiết bị (laptop, điện thoại, tablet) có màn hình chạy website của một khách hàng
-// giả định (Mây Bakery, ảnh tự vẽ ở public/story). Mỗi chương thiết bị đổi vị trí (phải, trái, giữa, băng chuyền)
+// v4: nhân vật là các thiết bị (laptop, điện thoại, tablet) có màn hình chạy website
+// của chính Phúc Khánh Digital (ảnh tự vẽ ở public/story). Mỗi chương thiết bị đổi vị trí (phải, trái, giữa, băng chuyền)
 // và có 3 cú zoom: màn hình thiết bị phóng to thành ảnh nền toàn trang của chương kế.
 // Sợi chỉ vàng vẫn nối các chương. File thuần toán (không import three) để test được.
 
