@@ -108,8 +108,9 @@ html:not(.js) .faq-a { grid-template-rows: 1fr; opacity: 1; }
 .faq-item.is-open .faq-icon::after { transform: rotate(0deg); }
 .faq-item.is-open .faq-icon::before { transform: rotate(180deg); }
 
-@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
-.rise { animation: rise 0.9s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 90ms); }
+/* Hero: chữ hiện ngay từ khung hình đầu (không mờ từ 0, không chờ JS/3D), chỉ trượt nhẹ. Tiêu đề h1 không animation để LCP sớm nhất. */
+@keyframes rise { from { transform: translateY(12px); } }
+.rise { animation: rise 0.6s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
 
 /* Câu nối cuối chương: dẫn sang chương kế, để nội dung chạy liền mạch. */
 .bridge { display: flex; align-items: center; gap: 0.9rem; margin-top: 3rem; font-size: 1rem; color: var(--color-fg-2); }

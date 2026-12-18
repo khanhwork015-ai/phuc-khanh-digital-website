@@ -114,7 +114,7 @@ export function WebDesignPage({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
               </div>
               <div className="copy hero-copy">
                 <p className="rise font-mono text-sm uppercase tracking-[0.2em] text-accent">{d.hero.eyebrow}</p>
-                <h1 id="hero-title" className="rise mt-5 text-[2.6rem] font-bold leading-[1.04] tracking-tight text-balance md:text-6xl xl:text-7xl" style={{ "--i": 1 } as React.CSSProperties}>
+                <h1 id="hero-title" className="mt-5 text-[2.6rem] font-bold leading-[1.04] tracking-tight text-balance md:text-6xl xl:text-7xl">
                   {d.hero.title}
                 </h1>
                 <p className={`rise mt-6 ${body}`} style={{ "--i": 2 } as React.CSSProperties}>{d.hero.lead}</p>
