@@ -84,10 +84,16 @@ function keyboardTexture() {
 type Screen = { a: Mesh<PlaneGeometry, MeshBasicMaterial>; b: Mesh<PlaneGeometry, MeshBasicMaterial>; cur: number; next: number; fade: number };
 type Device = { root: Group; lid?: Group; screen: Screen; bodyMats: MeshStandardMaterial[]; edgeMat: LineBasicMaterial; w: number; h: number };
 
-export function mountStory(canvas: HTMLCanvasElement, opts: { mobile: boolean }): StoryHandle {
+export function mountStory(canvas: HTMLCanvasElement, opts: { mobile: boolean; lite?: boolean }): StoryHandle {
   const { mobile } = opts;
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: !mobile, powerPreference: mobile ? "low-power" : "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
+  // lite = điện thoại/tablet (màn cảm ứng hoặc hẹp): bỏ khử răng cưa, ít hạt bụi, ảnh màn hình nhỏ hơn, chỉ vẽ khi có thay đổi.
+  const lite = mobile || !!opts.lite;
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: !lite, powerPreference: lite ? "low-power" : "high-performance" });
+  // Độ phân giải tự điều chỉnh: bắt đầu ở mức trần, hạ dần khi khung hình chậm, nâng lại khi mượt.
+  const maxPR = Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2);
+  const minPR = Math.min(maxPR, lite ? 0.75 : 1);
+  let pr = maxPR;
+  renderer.setPixelRatio(pr);
   renderer.outputColorSpace = SRGBColorSpace;
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
@@ -116,7 +122,7 @@ export function mountStory(canvas: HTMLCanvasElement, opts: { mobile: boolean })
       const img = new Image();
       img.decoding = "async";
       img.onload = () => {
-        const sc = mobile ? 0.6 : 1;
+        const sc = lite ? 0.6 : 1;
         const c = document.createElement("canvas");
         c.width = Math.round((img.naturalWidth || 1600) * sc);
         c.height = Math.round((img.naturalHeight || 1000) * sc);
@@ -242,7 +248,7 @@ export function mountStory(canvas: HTMLCanvasElement, opts: { mobile: boolean })
   scene.add(morph);
 
   // ---------- Bụi sáng ----------
-  const count = mobile ? 240 : 800;
+  const count = mobile ? 240 : lite ? 360 : 800;
   const span = anchor(CHAPTERS.length - 1).x + 30;
   const pos = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
@@ -335,7 +341,7 @@ export function mountStory(canvas: HTMLCanvasElement, opts: { mobile: boolean })
   }
 
   function apply(time: number, dt: number) {
-    const idle = mobile ? 0 : 1;
+    const idle = lite ? 0 : 1;
     setLens(g("lens"));
     camera.position.set(g("camX") + px * 0.4 * idle, g("camY") - py * 0.3 * idle, g("camZ"));
     look.set(g("lookX"), g("lookY"), g("lookZ"));
@@ -467,10 +473,27 @@ export function mountStory(canvas: HTMLCanvasElement, opts: { mobile: boolean })
     py += (pointerY - py) * (1 - Math.exp(-dt * 3));
     // Điện thoại: chỉ vẽ khi có thay đổi (tiết kiệm pin), trừ lúc đang rung / đổi ảnh màn hình.
     const fading = devices.some((d) => d.screen.next >= 0);
-    if (!mobile || moved > 1e-4 || needs || fading || g("shake") > 0.01) {
+    if (!lite || moved > 1e-4 || needs || fading || g("shake") > 0.01) {
       apply(now / 1000, dt);
       renderer.render(scene, camera);
       needs = false;
+      adapt(dt);
+    } else slow = fast = 0;
+  }
+  // Đo thời gian giữa các khung hình đang vẽ liên tục: chậm (> 24ms) suốt ~0,6s → hạ độ phân giải 15%;
+  // nhanh (< 14ms) suốt ~3s → nâng lại. Chỉ đổi khi thật cần nên không nhấp nháy.
+  let slow = 0, fast = 0;
+  function adapt(dt: number) {
+    if (dt <= 0 || dt > 0.1) return;
+    if (dt > 0.024) { slow += dt; fast = 0; } else if (dt < 0.014) { fast += dt; slow = 0; } else { slow = fast = 0; }
+    let next = pr;
+    if (slow > 0.6 && pr > minPR) next = Math.max(minPR, pr * 0.85);
+    else if (fast > 3 && pr < maxPR) next = Math.min(maxPR, pr * 1.15);
+    if (next !== pr) {
+      pr = next; slow = fast = 0;
+      renderer.setPixelRatio(pr);
+      renderer.setSize(W, H, false);
+      needs = true;
     }
   }
   const onVisibility = () => {

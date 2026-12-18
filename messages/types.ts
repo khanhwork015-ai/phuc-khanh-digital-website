@@ -18,7 +18,6 @@ export type Dict = {
     /** Dòng ý tưởng chủ đạo ở hero. [NEEDS_APPROVAL] */
     thread: string;
   };
-  draftNotice: string;
   hero: { eyebrow: string; title: string; lead: string; primary: string; secondary: string };
   problem: { title: string; items: { q: string; a: string }[] };
   audit: {

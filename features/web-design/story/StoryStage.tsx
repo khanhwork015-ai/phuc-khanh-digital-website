@@ -37,8 +37,10 @@ export function StoryStage() {
       import("./engine").then(({ mountStory }) => {
         if (cancelled || !canvasRef.current) return;
         const mobile = window.matchMedia("(max-width: 767px)").matches;
+        // Tablet / máy cảm ứng: giữ bố cục desktop nhưng vẽ nhẹ hơn.
+        const lite = mobile || window.matchMedia("(pointer: coarse), (max-width: 1100px)").matches;
         try {
-          handle = mountStory(canvasRef.current, { mobile });
+          handle = mountStory(canvasRef.current, { mobile, lite });
           setReady(true);
           root.classList.add("scene-on");
         } catch {

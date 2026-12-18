@@ -65,7 +65,6 @@ export function SiteHeader({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
           <li className="mt-2 px-3 sm:hidden"><ThemeToggle label={d.nav.themeToggle} names={d.nav.theme} /></li>
         </ul>
       </div>
-      <p className="draft-bar border-t border-line bg-accent-muted px-5 py-0.5 text-center text-[11px] text-fg-2">{d.draftNotice}</p>
     </header>
   );
 }
