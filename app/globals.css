@@ -129,6 +129,38 @@ html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-fg
 ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-fg) 22%, transparent); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
 ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--color-accent) 70%, transparent); background-clip: padding-box; }
 
+/* Không khoá cuộn bằng overflow:hidden: thanh cuộn biến mất rồi hiện lại làm trang (và 3D) giật ngang khi intro kết thúc.
+   Cuộn, bấm hoặc nhấn phím trong lúc intro đều bỏ qua intro (Intro.tsx). */
+/* ---------- Intro mở màn (kịch bản A): 0–1,2s chuông rung · 1,2–2,2s sợi chỉ + chữ · 2,2–3,2s xé đôi màn ---------- */
+.intro { display: none; }
+html.intro-on .intro { display: block; position: fixed; inset: 0; z-index: 100; pointer-events: auto; --seam: 56%; animation: intro-gone 0s linear 3.25s forwards; }
+@keyframes intro-gone { to { visibility: hidden; pointer-events: none; } }
+html.intro-on .rise, html.intro-on .typed-text, html.intro-on .chapter-line { animation-play-state: paused; }
+.intro-half { position: absolute; inset-inline: 0; background: radial-gradient(120% 80% at 50% var(--glow-y), #1a140b 0%, #09090b 55%); overflow: hidden; }
+.intro-top { top: 0; height: var(--seam); --glow-y: 100%; overflow: visible; z-index: 2; display: flex; align-items: flex-end; justify-content: center; animation: intro-up 1s cubic-bezier(.7, 0, .2, 1) 2.2s both; }
+.intro-bottom { bottom: 0; height: calc(100% - var(--seam)); --glow-y: 0%; display: flex; align-items: flex-start; justify-content: center; animation: intro-down 1s cubic-bezier(.7, 0, .2, 1) 2.2s both; }
+.intro-bell { position: relative; width: min(30vw, 180px); margin-bottom: clamp(18px, 4vh, 40px); transform-origin: 50% 12%; animation: intro-bell-in .45s var(--ease-out) both, intro-ring .8s ease-in-out .4s 1 both; }
+.intro-mark { position: relative; width: 100%; height: auto; filter: drop-shadow(0 0 28px rgb(233 190 87 / .45)); }
+.intro-wave { position: absolute; left: 50%; top: 55%; width: 100%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #e9be57; transform: translate(-50%, -50%) scale(.6); opacity: 0; animation: intro-wave 1s ease-out .5s both; }
+.intro-wave-2 { animation-delay: .9s; }
+.intro-words { display: grid; justify-items: center; gap: 12px; margin-top: clamp(16px, 3.5vh, 34px); clip-path: inset(0 50% 0 50%); animation: intro-words .9s var(--ease-out) 1.3s both; }
+.intro-wordmark { width: min(70vw, 380px); height: auto; }
+.intro-tag { font-family: var(--font-mono, monospace); font-size: 13px; letter-spacing: .32em; text-transform: uppercase; color: #e9be57; }
+.intro-thread { position: absolute; left: 0; top: var(--seam); width: 100%; height: 40px; transform: translateY(-50%); overflow: visible; filter: drop-shadow(0 0 6px rgb(233 190 87 / .8)); animation: intro-fade .6s ease 2.6s both; }
+.intro-thread path { fill: none; stroke: url(#intro-gold); stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 1; animation: intro-draw 1s cubic-bezier(.5, 0, .2, 1) 1.15s both; }
+.intro-skip { position: absolute; right: 20px; bottom: 20px; padding: 8px 16px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .18); color: rgb(255 255 255 / .7); font-size: 13px; background: rgb(0 0 0 / .35); animation: intro-fade .4s ease 2.2s both; }
+.intro-skip:hover { color: #fff; border-color: rgb(255 255 255 / .4); }
+.intro.is-skipping { opacity: 0; transition: opacity .25s ease; }
+@keyframes intro-bell-in { from { opacity: 0; transform: scale(.82); } }
+@keyframes intro-ring { 15% { transform: rotate(11deg); } 35% { transform: rotate(-9deg); } 55% { transform: rotate(6deg); } 75% { transform: rotate(-3deg); } 100% { transform: rotate(0); } }
+@keyframes intro-wave { 0% { opacity: .75; transform: translate(-50%, -50%) scale(.6); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(2.6); } }
+@keyframes intro-draw { to { stroke-dashoffset: 0; } }
+@keyframes intro-words { to { clip-path: inset(0 0 0 0); } }
+@keyframes intro-up { to { transform: translateY(-100%); } }
+@keyframes intro-down { to { transform: translateY(100%); } }
+@keyframes intro-fade { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { html.intro-on .intro { display: none; } }
+
 /* Hero */
 .hero-poster { display: none; }
 html:not(.scene-on) .hero-poster { position: absolute; right: 2rem; top: 50%; width: min(30vw, 420px); transform: translateY(-50%); }

@@ -126,6 +126,7 @@ export const en: Dict = {
       },
     },
   },
+  intro: { skip: "Skip" },
   quick: { title: "Quick contact", open: "Open quick contact", close: "Close", call: "Call", zalo: "Zalo", messenger: "Messenger", email: "Email" },
   footer: {
     line: "Phuc Khanh Digital",
