@@ -1,0 +1,236 @@
+@import "tailwindcss";
+
+/* Token lấy từ brand-lock.md (PROVISIONAL, nguồn: CSS production phuckhanh.digital). Không thêm màu mới. */
+@theme {
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
+  --color-canvas: #09090b;
+  --color-surface: #111113;
+  --color-elevated: #18181b;
+  --color-line: #ffffff14;
+  --color-line-strong: #ffffff29;
+  --color-line-accent: #e9be5759;
+  --color-fg: #fafafa;
+  --color-ivory: #f8ecde;
+  --color-fg-2: #a1a1aa;
+  --color-fg-3: #8e8e98;
+  --color-accent: #e9be57;
+  --color-accent-hover: #f2ce72;
+  --color-accent-muted: #e9be5724;
+  /* Alias, không phải màu mới: chữ trên nền accent (dark: canvas 11.34:1, light: surface 4.92:1). */
+  --color-on-accent: #09090b;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --color-canvas: #f4f3ee;
+  --color-surface: #fff;
+  --color-elevated: #e8e5dd;
+  --color-line: #18181b24;
+  --color-line-strong: #18181b47;
+  --color-line-accent: #a162076b;
+  --color-fg: #111113;
+  --color-ivory: #78350f;
+  --color-fg-2: #3f3f46;
+  --color-fg-3: #52525b;
+  /* Accent light chỉ đạt 4.43:1 trên canvas: chỉ dùng cho chữ lớn hoặc trên surface (brand-lock.md). */
+  --color-accent: #a16207;
+  --color-accent-hover: #854d0e;
+  --color-accent-muted: #a1620721;
+  --color-on-accent: #fff;
+}
+
+html { color-scheme: dark; background: var(--color-canvas); }
+body { background: var(--color-canvas); color: var(--color-fg); }
+
+.logo-light { display: none; }
+[data-theme="light"] .logo-light { display: block; }
+[data-theme="light"] .logo-dark { display: none; }
+
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+
+/* ---------- Chế độ kể chuyện (FR-07/FR-08) ----------
+   Không chiếm quyền cuộn: chỉ dùng position: sticky. Lớp .story do script đầu trang gắn khi có thể chạy 3D.
+   Không có .story (giảm chuyển động, không WebGL, không JS) → nội dung xếp dọc bình thường. */
+:root { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --header-h: 5.25rem; }
+html { scroll-behavior: smooth; }
+section[id] { scroll-margin-top: var(--header-h); }
+
+.chapter { position: relative; }
+.chapter-stage { position: relative; padding-block: 5rem; }
+html:not(.story) .chapter-hero > .chapter-stage { padding-top: calc(var(--header-h) + 3rem); }
+@media (min-width: 768px) { .chapter-stage { padding-block: 7rem; } }
+
+/* Chia vùng: chữ luôn ở một cột bên trái (điện thoại: phía dưới), logo 3D ở vùng còn lại (engine.ts).
+   Cột chữ không vượt quá ~50% bề ngang nên không bao giờ nằm dưới logo. */
+.copy { position: relative; max-width: 40rem; }
+@media (min-width: 768px) { .story .copy { max-width: min(38rem, 44vw); } .story .copy-wide { max-width: min(44rem, 50vw); } }
+
+.story .chapter[data-pin] { height: calc(var(--pin) * 1svh); }
+.story .chapter[data-pin] > .chapter-stage {
+  position: sticky; top: 0; height: 100svh; padding-block: calc(var(--header-h) + 1rem) 3rem;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.story .chapter:not([data-pin]) > .chapter-stage { padding-block: 9rem; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
+
+/* Nền mờ sau cột chữ (cố định, chỉ khi 3D chạy): desktop mờ từ trái, điện thoại mờ từ dưới. */
+.scene-scrim { opacity: 0; transition: opacity 1s ease; }
+.scene-on .scene-scrim { opacity: 1; }
+@media (min-width: 768px) {
+  .scene-scrim { background: linear-gradient(to right, color-mix(in srgb, var(--color-canvas) 92%, transparent) 0%, color-mix(in srgb, var(--color-canvas) 75%, transparent) 38%, transparent 56%); }
+}
+@media (max-width: 767px) {
+  .scene-scrim { background: linear-gradient(to bottom, transparent 40%, color-mix(in srgb, var(--color-canvas) 90%, transparent) 54%); }
+  /* Điện thoại: logo 3D chiếm ~40% phía trên, chữ đặt ở phần dưới. */
+  .story .chapter[data-pin] > .chapter-stage { justify-content: flex-end; padding-top: 44svh; padding-bottom: 2rem; }
+  .story .chapter:not([data-pin]) > .chapter-stage { padding-top: 44svh; }
+  /* Chương không ghim (Tự kiểm tra, Hỏi đáp, Liên hệ) cuộn qua vùng 3D: làm mờ logo để chữ luôn rõ. */
+  html[data-chapter="audit"] .scene-stage.is-ready, html[data-chapter="faq"] .scene-stage.is-ready { opacity: 0.12; }
+  html[data-chapter="contact"] .scene-stage.is-ready { opacity: 0.3; }
+}
+
+/* Ảnh nền zoom toàn trang (engine đặt vị trí/cỡ mỗi khung hình): bắt đầu ở khung màn hình thiết bị rồi nở ra kín trang. */
+.zoom-layer { position: absolute; display: none; overflow: hidden; pointer-events: none; will-change: left, top, width, height, opacity; box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.5); }
+.zoom-layer > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Lớp phủ màu nền phía cột chữ để chữ luôn đọc rõ trên ảnh (cả theme sáng và tối). */
+.zoom-shade { position: absolute; inset: 0; opacity: 0; background:
+  linear-gradient(to right, color-mix(in srgb, var(--color-canvas) 94%, transparent) 0%, color-mix(in srgb, var(--color-canvas) 78%, transparent) 40%, color-mix(in srgb, var(--color-canvas) 20%, transparent) 70%, transparent 100%); }
+html[data-chapter="problem"] .zoom-shade { background: linear-gradient(to left, color-mix(in srgb, var(--color-canvas) 94%, transparent) 0%, color-mix(in srgb, var(--color-canvas) 78%, transparent) 40%, color-mix(in srgb, var(--color-canvas) 20%, transparent) 70%, transparent 100%); }
+@media (max-width: 767px) {
+  .zoom-shade, html[data-chapter="problem"] .zoom-shade { background: linear-gradient(to bottom, color-mix(in srgb, var(--color-canvas) 25%, transparent) 0%, color-mix(in srgb, var(--color-canvas) 88%, transparent) 46%, var(--color-canvas) 100%); }
+}
+/* Chương Vấn đề: 3D sang trái, chữ sang phải (desktop). */
+@media (min-width: 768px) {
+  .story .chapter[data-side="right"] .copy { margin-left: auto; }
+  .scene-scrim { transition: opacity 1s ease, background 0.6s ease; }
+  html[data-chapter="problem"] .scene-scrim { background: linear-gradient(to left, color-mix(in srgb, var(--color-canvas) 92%, transparent) 0%, color-mix(in srgb, var(--color-canvas) 75%, transparent) 38%, transparent 56%); }
+}
+
+/* Nhãn chương và số thứ tự ý: nền kính mờ nhỏ để luôn đọc rõ khi nằm trên ảnh nền. */
+.chapter-label, .step-count { padding: 0.35rem 0.9rem; margin-left: -0.9rem; background: color-mix(in srgb, var(--color-canvas) 62%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); text-shadow: 0 1px 10px color-mix(in srgb, var(--color-canvas) 80%, transparent); }
+.step-count { padding: 0.25rem 0.75rem; margin-left: -0.75rem; font-size: 14px; }
+
+/* Ý đang chờ trượt ngang (translateX) không được tạo thanh cuộn ngang; clip không phá sticky. */
+main { overflow-x: clip; }
+
+/* Nút liên hệ nhanh: ẩn khi footer hiện ra. */
+.quick-contact { transition: opacity 0.35s ease, transform 0.35s var(--ease-out), visibility 0.35s; }
+.quick-contact.is-hidden { opacity: 0; transform: translateY(16px) scale(0.9); visibility: hidden; pointer-events: none; }
+.quick-panel { transform-origin: bottom right; animation: quick-in 0.22s var(--ease-out); }
+@keyframes quick-in { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+.quick-bell svg { transform-origin: 50% 10%; }
+.quick-bell:hover svg { animation: bell-ring 0.7s ease; }
+@keyframes bell-ring { 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
+
+/* Thanh cuộn: không nền, thanh kéo mảnh màu chữ mờ, hoà vào trang. */
+html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-fg) 22%, transparent) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; background: transparent; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-fg) 22%, transparent); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--color-accent) 70%, transparent); background-clip: padding-box; }
+
+/* Hero */
+.hero-poster { display: none; }
+html:not(.scene-on) .hero-poster { position: absolute; right: 2rem; top: 50%; width: min(30vw, 420px); transform: translateY(-50%); }
+@media (min-width: 1024px) { html:not(.scene-on) .hero-poster { display: block; } }
+.story .chapter-hero > .chapter-stage { justify-content: center; }
+@media (max-width: 767px) { .story .chapter-hero > .chapter-stage { padding-top: 41svh; justify-content: flex-start; } }
+/* Chữ hero mờ dần khi bắt đầu cuộn: nhường sân khấu cho chương kế. */
+.story .chapter-hero .hero-copy > :not(.bridge) { opacity: calc(1 - max(0, var(--p, 0) - 0.6) * 3); }
+
+/* FAQ accordion: mở/đóng bằng grid-template-rows (mượt, không cần đo chiều cao). */
+.faq-a { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.5s var(--ease-out), opacity 0.4s ease; }
+.faq-item.is-open .faq-a { grid-template-rows: 1fr; opacity: 1; }
+html:not(.js) .faq-a { grid-template-rows: 1fr; opacity: 1; }
+.faq-q { transition: color 0.3s; }
+.faq-q:hover, .faq-item.is-open .faq-q { color: var(--color-accent); }
+.faq-icon::before, .faq-icon::after { content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: 2px; margin-top: -1px; background: currentColor; border-radius: 2px; transition: transform 0.45s var(--ease-out); }
+.faq-icon::after { transform: rotate(90deg); }
+.faq-item.is-open .faq-icon::after { transform: rotate(0deg); }
+.faq-item.is-open .faq-icon::before { transform: rotate(180deg); }
+
+/* Hero: chữ hiện ngay từ khung hình đầu (không mờ từ 0, không chờ JS/3D), chỉ trượt nhẹ. Tiêu đề h1 không animation để LCP sớm nhất. */
+@keyframes rise { from { transform: translateY(12px); } }
+.rise { animation: rise 0.6s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
+
+/* Câu nối cuối chương: dẫn sang chương kế, để nội dung chạy liền mạch. */
+.bridge { display: flex; align-items: center; gap: 0.9rem; margin-top: 3rem; font-size: 1rem; color: var(--color-fg-2); }
+.bridge-line { display: block; width: 2rem; height: 1px; flex: none; background: var(--color-accent); }
+.story .chapter[data-pin] .bridge { opacity: 0; transform: translateY(14px); transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out); }
+.story .chapter[data-pin].is-bridge .bridge { opacity: 1; transform: none; }
+@media (max-width: 767px) { .story .chapter[data-pin] .bridge { display: none; } }
+
+/* Nhịp nội dung: "swap" = mỗi lúc một ý (đổi chỗ cho nhau), "stack" = cộng dồn, ý hiện tại sáng nhất. */
+.swap { display: grid; gap: 2rem; }
+.step-card { transition: opacity 0.6s var(--ease-out), transform 0.7s var(--ease-out), filter 0.6s; }
+.story .chapter[data-pin] .swap { gap: 0; }
+.story .chapter[data-pin] .swap > * { grid-area: 1 / 1; opacity: 0; transform: translateX(48px); filter: blur(6px); pointer-events: none; }
+.story .chapter[data-pin] .swap > .is-past { transform: translateX(-48px); }
+.story .chapter[data-pin] .swap > .is-active { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+
+.stack-item, .tab-item { transition: opacity 0.5s var(--ease-out), color 0.4s, border-color 0.4s; }
+.story .chapter[data-pin] .stack > * { opacity: 0.38; }
+.story .chapter[data-pin] .stack > .is-past { opacity: 0.75; }
+.story .chapter[data-pin] .stack > .is-active { opacity: 1; border-color: var(--color-line-accent); }
+.story .chapter[data-pin] .process-item .step-detail { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.5s var(--ease-out); }
+.story .chapter[data-pin] .process-item.is-active .step-detail { grid-template-rows: 1fr; }
+.story .chapter[data-pin] .process-item.is-active { border-color: var(--color-accent); }
+.story .chapter[data-pin] .tab-item { color: var(--color-fg-2); }
+.story .chapter[data-pin] .tab-item.is-active { color: var(--color-accent); border-color: var(--color-accent); background: var(--color-accent-muted); }
+@media (max-width: 767px) {
+  .story .chapter[data-pin] .stack > :not(.is-active):not(.is-past) { display: none; }
+  .story .chapter[data-pin] .stack-tabs { display: none; }
+  .story .chapter[data-pin] .process-item:not(.is-active) .step-detail { display: none; }
+}
+
+/* Form liên hệ "hiện ra" từ nút liên hệ 3D (chỉ khi 3D đang chạy). */
+.scene-on #contact .form-card { opacity: clamp(0, calc((var(--m, 1) - 0.72) * 4), 1); transform: translateY(calc((1 - var(--m, 1)) * 24px)); }
+.scene-on #contact .form-card:focus-within { opacity: 1; transform: none; }
+
+/* Hiện dần khi cuộn tới (phần không ghim). */
+.js:not(.reveal-off) [data-reveal]:not(.is-in) { opacity: 0; transform: translateY(28px); }
+.js [data-reveal] { transition: opacity 0.8s var(--ease-out), transform 0.9s var(--ease-out); transition-delay: calc(var(--i, 0) * 80ms); }
+.chapter-line { transform-origin: left; transition: transform 1.1s var(--ease-out) 0.15s; }
+.js:not(.reveal-off) .chapter-head:not(.is-in) .chapter-line { transform: scaleX(0); }
+
+@keyframes hint { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+.scroll-hint-line { animation: hint 2.2s var(--ease-out) infinite; background: var(--color-accent); }
+
+/* Lớp 3D: hiện dần khi nạp xong; poster tĩnh nhường chỗ. */
+.scene-stage { opacity: 0; transition: opacity 1.2s ease; }
+.scene-stage.is-ready { opacity: 1; }
+
+/* ---------- Hiệu ứng chữ (4 kiểu, dùng theo chỗ) ----------
+   Chỉ chạy khi có JS (.js) và không bật giảm chuyển động; mặc định chữ luôn hiện đủ. */
+.w { display: inline-block; }
+.wi { display: inline-block; }
+/* 1. Tiêu đề chương: từng từ trượt lên từ sau một đường cắt vô hình, sáng dần. Chừa chỗ cho dấu tiếng Việt. */
+.fx-rise .w { overflow: hidden; padding: 0.18em 0.04em 0.12em; margin: -0.18em -0.04em -0.12em; vertical-align: top; }
+.js:not(.reveal-off) .fx-rise .wi { transform: translateY(115%); opacity: 0; transition: transform 0.9s var(--ease-out), opacity 0.7s ease; transition-delay: calc(var(--wi) * 45ms + 0.15s); }
+.js .is-in .fx-rise .wi { transform: none; opacity: 1; }
+/* 2. Sáng dần theo cuộn (câu nối, như đang được gõ ra): từ mờ 18% sáng lên theo --sp do Timeline ghi. */
+.js:not(.reveal-off) .fx-scrub .wi { opacity: clamp(0.18, calc(var(--sp, 1) * (var(--wn) + 3) - var(--wi)), 1); transition: opacity 0.25s linear; }
+.bridge[data-scrub] { color: var(--color-fg); }
+/* 3. Đổi chỗ: ý mới vào từ phải, từng từ mờ → rõ; ý cũ ra trái (xem .swap ở trên). */
+.story .chapter[data-pin] .fx-in .wi { opacity: 0; filter: blur(8px); transform: translateY(0.35em); transition: opacity 0.6s ease, filter 0.6s ease, transform 0.7s var(--ease-out); transition-delay: calc(var(--wi) * 35ms + 0.1s); }
+.story .chapter[data-pin] .is-active .fx-in .wi { opacity: 1; filter: none; transform: none; }
+/* 4. Gõ chữ: nhãn chương hiện từng ký tự, con trỏ nháy rồi tắt. */
+.typed { display: inline-flex; align-items: center; }
+.typed-text { white-space: nowrap; }
+.js:not(.reveal-off) .chapter-head:not(.is-in) .typed-text { clip-path: inset(0 100% 0 0); }
+.js:not(.reveal-off) .chapter-head.is-in .typed-text { animation: typing calc(var(--n) * 55ms) steps(var(--n)) 0.2s both; }
+.js:not(.reveal-off) .chapter-head.is-in .typed::after { content: ""; display: inline-block; width: 0.55em; height: 1.1em; margin-left: 0.25em; background: var(--color-accent); animation: caret 2.6s steps(1) forwards; }
+@keyframes typing { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes caret { 0%, 20%, 40%, 60%, 80% { opacity: 1; } 10%, 30%, 50%, 70%, 90%, 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-panel, .quick-bell:hover svg { animation: none; }
+  .quick-contact { transition: none; }
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .js [data-reveal], .js [data-reveal]:not(.is-in) { opacity: 1 !important; transform: none !important; }
+  .js .wi { opacity: 1 !important; transform: none !important; filter: none !important; }
+  .js .typed-text { clip-path: none !important; animation: none !important; }
+  .js .typed::after { display: none !important; }
+  .js .chapter-line { transform: none !important; }
+}
