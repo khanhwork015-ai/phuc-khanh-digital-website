@@ -26,8 +26,12 @@ export function Intro({ d }: { d: Dict }) {
       ref.current?.classList.add("is-skipping");
       window.setTimeout(end, 260);
     };
-    // CSS chạy từ lần vẽ đầu, còn JS có thể nạp muộn (nhất là bản dev): chỉ chờ phần còn lại của intro.
-    const t = window.setTimeout(end, Math.max(300, DURATION + 150 - performance.now()));
+    // Kết thúc đúng lúc màn tách xong (animationend), không đoán bằng giờ: gỡ sớm khi màn đang tách làm trang giật.
+    // Hẹn giờ chỉ là dự phòng (CSS chạy từ lần vẽ đầu, JS có thể nạp muộn).
+    const el = ref.current;
+    const onAnimEnd = (e: AnimationEvent) => { if (e.animationName === "intro-down") end(); };
+    el?.addEventListener("animationend", onAnimEnd);
+    const t = window.setTimeout(end, Math.max(300, DURATION + 600 - performance.now()));
     const opts = { passive: true } as const;
     const onKey = (e: KeyboardEvent) => { if (e.key !== "Tab") skip(); };
     window.addEventListener("wheel", skip, opts);
@@ -36,6 +40,7 @@ export function Intro({ d }: { d: Dict }) {
     window.addEventListener("keydown", onKey);
     function off() {
       window.clearTimeout(t);
+      el?.removeEventListener("animationend", onAnimEnd);
       window.removeEventListener("wheel", skip);
       window.removeEventListener("touchstart", skip);
       window.removeEventListener("pointerdown", skip);

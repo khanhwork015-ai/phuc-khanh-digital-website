@@ -129,9 +129,10 @@ html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-fg
 ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-fg) 22%, transparent); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
 ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--color-accent) 70%, transparent); background-clip: padding-box; }
 
+/* Không khoá cuộn bằng overflow:hidden: thanh cuộn biến mất rồi hiện lại làm trang (và 3D) giật ngang khi intro kết thúc.
+   Cuộn, bấm hoặc nhấn phím trong lúc intro đều bỏ qua intro (Intro.tsx). */
 /* ---------- Intro mở màn (kịch bản A): 0–1,2s chuông rung · 1,2–2,2s sợi chỉ + chữ · 2,2–3,2s xé đôi màn ---------- */
 .intro { display: none; }
-html.intro-on { overflow: hidden; }
 html.intro-on .intro { display: block; position: fixed; inset: 0; z-index: 100; pointer-events: auto; --seam: 56%; animation: intro-gone 0s linear 3.25s forwards; }
 @keyframes intro-gone { to { visibility: hidden; pointer-events: none; } }
 html.intro-on .rise, html.intro-on .typed-text, html.intro-on .chapter-line { animation-play-state: paused; }
@@ -158,7 +159,7 @@ html.intro-on .rise, html.intro-on .typed-text, html.intro-on .chapter-line { an
 @keyframes intro-up { to { transform: translateY(-100%); } }
 @keyframes intro-down { to { transform: translateY(100%); } }
 @keyframes intro-fade { to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { html.intro-on .intro { display: none; } html.intro-on { overflow: auto; } }
+@media (prefers-reduced-motion: reduce) { html.intro-on .intro { display: none; } }
 
 /* Hero */
 .hero-poster { display: none; }
