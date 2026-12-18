@@ -7,7 +7,12 @@ export const en: Dict = {
     description:
       "A website that helps customers understand what you do and how to reach you. Send your website or Facebook page link for feedback before we start.",
   },
-  nav: { skip: "Skip to content", switchLabel: "Change language", switchHref: "/thiet-ke-website", switchText: "VI", themeToggle: "Toggle light/dark theme" },
+  nav: { skip: "Skip to content", switchLabel: "Change language", switchHref: "/thiet-ke-website", switchText: "VI", switchAria: "View this page in Vietnamese", themeToggle: "Toggle light/dark theme" },
+  scenes: {
+    rail: "Page sections",
+    hint: "Scroll to watch a website come together",
+    chapters: { hero: "Intro", problem: "Problem", audit: "Self-check", services: "Services", deliverables: "Deliverables", process: "Process", trust: "Promise", faq: "FAQ", contact: "Contact" },
+  },
   draftNotice: "Internal draft — content not yet approved.",
   hero: {
     eyebrow: "Web design",

@@ -1,6 +1,12 @@
 export type Dict = {
   meta: { title: string; description: string };
-  nav: { skip: string; switchLabel: string; switchHref: string; switchText: string; themeToggle: string };
+  nav: { skip: string; switchLabel: string; switchHref: string; switchText: string; switchAria: string; themeToggle: string };
+  /** Nhãn chương của câu chuyện cuộn (thanh chương + nhãn đầu section). */
+  scenes: {
+    rail: string;
+    hint: string;
+    chapters: Record<"hero" | "problem" | "audit" | "services" | "deliverables" | "process" | "trust" | "faq" | "contact", string>;
+  };
   draftNotice: string;
   hero: { eyebrow: string; title: string; lead: string; primary: string; secondary: string };
   problem: { title: string; items: { q: string; a: string }[] };

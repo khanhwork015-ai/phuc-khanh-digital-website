@@ -8,7 +8,12 @@ export const vi: Dict = {
     description:
       "Website giúp khách hiểu bạn làm gì và biết cách liên hệ. Gửi link website hoặc fanpage để Phúc Khánh Digital góp ý trước khi bắt đầu.",
   },
-  nav: { skip: "Bỏ qua tới nội dung", switchLabel: "Đổi ngôn ngữ", switchHref: "/en/web-design", switchText: "EN", themeToggle: "Đổi giao diện sáng/tối" },
+  nav: { skip: "Bỏ qua tới nội dung", switchLabel: "Đổi ngôn ngữ", switchHref: "/en/web-design", switchText: "EN", switchAria: "Xem trang bằng tiếng Anh", themeToggle: "Đổi giao diện sáng/tối" },
+  scenes: {
+    rail: "Các phần của trang",
+    hint: "Cuộn để xem một website được dựng lên",
+    chapters: { hero: "Mở đầu", problem: "Vấn đề", audit: "Tự kiểm tra", services: "Dịch vụ", deliverables: "Bàn giao", process: "Quy trình", trust: "Cam kết", faq: "Hỏi đáp", contact: "Liên hệ" },
+  },
   draftNotice: "Bản nháp nội bộ, nội dung chưa được duyệt.",
   hero: {
     eyebrow: "Thiết kế website",

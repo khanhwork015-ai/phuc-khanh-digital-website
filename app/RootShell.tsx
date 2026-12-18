@@ -2,7 +2,8 @@ import "./globals.css";
 import { beVietnam, plexMono } from "./fonts";
 
 // Đặt theme trước khi vẽ để tránh nháy. Chỉ lưu "light"/"dark", không dữ liệu cá nhân.
-const themeScript = `try{var t=localStorage.getItem("pkd-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+// Gắn class "js" để bật hiệu ứng hiện dần; nếu JS trang không chạy được sau 4s thì hiện hết nội dung.
+const themeScript = `try{var t=localStorage.getItem("pkd-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}var r=document.documentElement;r.classList.add("js");setTimeout(function(){if(!window.__pkdReveal)r.classList.add("reveal-off")},4000);`;
 
 export function RootShell({ lang, children }: { lang: "vi" | "en"; children: React.ReactNode }) {
   return (
