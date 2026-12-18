@@ -126,6 +126,7 @@ export const en: Dict = {
       },
     },
   },
+  quick: { title: "Quick contact", open: "Open quick contact", close: "Close", call: "Call", zalo: "Zalo", messenger: "Messenger", email: "Email" },
   footer: {
     line: "Phuc Khanh Digital",
     // [NEEDS_APPROVAL] same as vi.ts

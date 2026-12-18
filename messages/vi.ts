@@ -127,6 +127,7 @@ export const vi: Dict = {
       },
     },
   },
+  quick: { title: "Liên hệ nhanh", open: "Mở liên hệ nhanh", close: "Đóng", call: "Gọi", zalo: "Zalo", messenger: "Messenger", email: "Email" },
   footer: {
     line: "Phúc Khánh Digital",
     // [NEEDS_APPROVAL] câu giới thiệu mới cho trang thiết kế website.

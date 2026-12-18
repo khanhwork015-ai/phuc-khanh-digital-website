@@ -40,7 +40,7 @@ export function SiteHeader({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
           ))}
         </ul>
         <div className="flex shrink-0 items-center gap-2">
-          <ThemeToggle label={d.nav.themeToggle} names={d.nav.theme} />
+          <span className="hidden sm:contents"><ThemeToggle label={d.nav.themeToggle} names={d.nav.theme} /></span>
           <span className="hidden items-center rounded-xl border border-line bg-surface/90 p-0.5 font-mono text-xs sm:inline-flex" aria-label={d.nav.switchLabel} role="group">
             <span aria-current="true" className="rounded-[10px] bg-accent-muted px-2.5 py-1.5 text-accent">{locale.toUpperCase()}</span>
             <LangSwitch href={d.nav.switchHref} hrefLang={other} label={d.nav.switchAria} text={d.nav.switchText} />
@@ -62,6 +62,7 @@ export function SiteHeader({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
             <a href={PROFILE_URL} className="inline-flex h-11 items-center rounded-xl border border-line-strong px-5 font-semibold">{d.nav.profile}</a>
             <a href={d.nav.switchHref} hrefLang={other} lang={other} className="inline-flex h-11 items-center rounded-xl border border-line px-4 font-mono text-sm text-fg-2">{d.nav.switchText}</a>
           </li>
+          <li className="mt-2 px-3 sm:hidden"><ThemeToggle label={d.nav.themeToggle} names={d.nav.theme} /></li>
         </ul>
       </div>
       <p className="draft-bar border-t border-line bg-accent-muted px-5 py-0.5 text-center text-[11px] text-fg-2">{d.draftNotice}</p>

@@ -34,7 +34,7 @@ export function AuditWidget({ a }: { a: Dict["audit"] }) {
       <div aria-live="polite" className="audit-result mt-8 border-l-2 border-accent pl-6">
         {option ? (
           <>
-            <p className="font-mono text-sm uppercase tracking-[0.15em] text-accent">{a.resultTitle}</p>
+            <p className="chapter-label inline-flex rounded-full font-mono text-[15px] font-semibold uppercase tracking-[0.18em] text-accent">{a.resultTitle}</p>
             <ol className="mt-3 list-decimal space-y-2 pl-5 text-lg text-fg/85">
               {option.tips.map((t) => <li key={t}>{t}</li>)}
             </ol>

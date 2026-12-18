@@ -6,6 +6,7 @@ import { Typed, Words } from "./TextFx";
 import { LeadForm } from "./LeadForm";
 import { RevealObserver } from "./Reveal";
 import { SiteFooter } from "./SiteFooter";
+import { QuickContact } from "./QuickContact";
 import { SiteHeader } from "./SiteHeader";
 import { StoryStage } from "./story/StoryStage";
 import { Timeline } from "./story/Timeline";
@@ -41,7 +42,7 @@ function Chapter({ id, d, children, head, wide = false, side }: { id: ChapterKey
         <div className="mx-auto w-full max-w-7xl px-5 md:px-8">
           <div className={wide ? "copy copy-wide" : "copy"}>
             <header className="chapter-head" data-reveal>
-              <p className="chapter-label flex items-center gap-3 font-mono text-sm uppercase tracking-[0.2em] text-accent">
+              <p className="chapter-label inline-flex items-center gap-3 rounded-full font-mono text-[15px] font-semibold uppercase tracking-[0.18em] text-accent">
                 <span>{two(n)}</span>
                 <span aria-hidden="true" className="chapter-line block h-px w-10 bg-accent" />
                 <Typed text={d.scenes.chapters[id]} />
@@ -66,7 +67,7 @@ const H2 = ({ id, children }: { id: string; children: string }) => (
   <h2 id={`${id}-title`} className="fx-rise mt-5 text-4xl font-bold leading-[1.08] tracking-tight text-balance md:text-5xl"><Words text={children} /></h2>
 );
 const Count = ({ i, n }: { i: number; n: number }) => (
-  <span className="font-mono text-sm tracking-widest text-accent">{two(i + 1)} <span className="text-fg-3">/ {two(n)}</span></span>
+  <span className="step-count inline-flex items-center gap-1.5 rounded-full font-mono text-[15px] font-semibold tracking-widest text-accent">{two(i + 1)} <span className="text-fg-2">/ {two(n)}</span></span>
 );
 const body = "text-lg leading-relaxed text-fg/80 md:text-xl";
 
@@ -93,7 +94,7 @@ export function WebDesignPage({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
                 <img src="/brand/logo-mark-light.svg" alt="" width={612} height={530} className="logo-light h-auto w-full" />
               </div>
               <div className="copy hero-copy">
-                <p className="rise font-mono text-sm uppercase tracking-[0.2em] text-accent">{d.hero.eyebrow}</p>
+                <p className="chapter-label rise inline-flex rounded-full font-mono text-[15px] font-semibold uppercase tracking-[0.18em] text-accent">{d.hero.eyebrow}</p>
                 <h1 id="hero-title" className="mt-5 text-[2.6rem] font-bold leading-[1.04] tracking-tight text-balance md:text-6xl xl:text-7xl">
                   {d.hero.title}
                 </h1>
@@ -135,7 +136,7 @@ export function WebDesignPage({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
 
         {/* 04 Dịch vụ: ba ô pixel của logo lớn lên thành ba loại website. */}
         <Chapter id="services" d={d} head={<H2 id="services">{d.services.title}</H2>}>
-          <ol className="stack-tabs mt-8 flex flex-wrap gap-2 font-mono text-sm">
+          <ol className="stack-tabs mt-8 flex flex-wrap gap-2 font-mono text-[14px] font-semibold">
             {d.services.items.map((s, i) => (
               <li key={s.id} data-s={i} className="tab-item rounded-full border border-line-strong px-3 py-1.5">{two(i + 1)} · {s.name}</li>
             ))}
@@ -158,7 +159,7 @@ export function WebDesignPage({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
           <ol className="stack mt-8">
             {d.deliverables.items.map((it, i) => (
               <li key={it} data-s={i} className="stack-item flex items-baseline gap-5 border-b border-line py-4">
-                <span className="font-mono text-sm text-accent">{two(i + 1)}</span>
+                <span className="font-mono text-[15px] font-semibold text-accent">{two(i + 1)}</span>
                 <span className="text-lg md:text-xl">{it}</span>
               </li>
             ))}
@@ -171,7 +172,7 @@ export function WebDesignPage({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
             {d.process.steps.map((s, i) => (
               <li key={s.name} data-s={i} className="stack-item process-item border-l-2 border-line py-2.5 pl-6">
                 <h3 className="flex items-baseline gap-4 text-xl font-semibold md:text-2xl">
-                  <span className="font-mono text-sm text-accent">{two(i + 1)}</span>
+                  <span className="font-mono text-[15px] font-semibold text-accent">{two(i + 1)}</span>
                   {s.name}
                 </h3>
                 <div className="step-detail"><p className="overflow-hidden pl-9 pt-1 text-lg text-fg/80">{s.detail}</p></div>
@@ -220,6 +221,7 @@ export function WebDesignPage({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
       </main>
 
       <SiteFooter d={d} locale={locale} />
+      <QuickContact d={d} />
     </>
   );
 }

@@ -22,7 +22,7 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
                 onClick={() => setOpen(on ? null : i)}
                 className="faq-q flex w-full min-h-11 items-start gap-5 py-6 text-left text-xl font-semibold leading-snug md:text-2xl"
               >
-                <span className="faq-n pt-1.5 font-mono text-sm text-accent">{String(i + 1).padStart(2, "0")}</span>
+                <span className="faq-n pt-1.5 font-mono text-[15px] font-semibold text-accent">{String(i + 1).padStart(2, "0")}</span>
                 <span className="flex-1">{it.q}</span>
                 <span aria-hidden="true" className="faq-icon relative mt-2 block h-5 w-5 flex-none" />
               </button>
