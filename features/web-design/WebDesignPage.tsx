@@ -10,7 +10,7 @@ import { QuickContact } from "./QuickContact";
 import { Intro } from "./Intro";
 import { SiteHeader } from "./SiteHeader";
 import { StoryStage } from "./story/StoryStage";
-import { Timeline } from "./story/Timeline";
+import { Timeline } from "./story/ScrollTimeline";
 import { CHAPTERS, PIN_VH } from "./story/timeline";
 
 // Đích Zalo quan sát trên phuckhanh.digital (G0 report; NEEDS_APPROVAL: PO xác nhận kênh chính thức).

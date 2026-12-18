@@ -9,6 +9,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Chỉ dùng khi chạy dev: cho phép mở dev server từ điện thoại/máy khác trong mạng LAN.
+  allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*"],
   async headers() {
     const headers = [...securityHeaders];
     // Staging/preview phải noindex cho tới khi PO duyệt release (G6).
