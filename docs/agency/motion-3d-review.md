@@ -27,7 +27,36 @@ Những nguyên lý rút ra:
 
 Kỹ thuật tương đương PKD tự viết: three.js (Lusion cũng dùng three.js), scroll → tiến độ section → nội suy trạng thái, giảm chấn để 3D "đuổi theo" cuộn mà không khoá cuộn.
 
-## 3. Đã làm
+## 3. Bản v2 (2026-12-18, sau phản hồi PO)
+
+PO nhận xét bản v1 vẫn là "gắn thêm 3D chạy theo cuộn", chưa có ý tưởng chủ đạo nối mọi thứ. Đã quan sát trực tiếp oryzo.ai trên Chrome của PO (được PO cho phép, chỉ cuộn và xem): trang dài ~62 màn hình, **một** canvas WebGL cố định, **một** vật thể (cái lót cốc) ở giữa mọi cảnh; môi trường, ánh sáng, góc máy thay đổi quanh nó; tiêu đề lớn một bên, đoạn chữ nhỏ bên kia; dùng Rive cho minh hoạ 2D, Gaussian splat cho bàn làm việc. Không tải/sao chép mã nguồn hay tài sản.
+
+**Ý tưởng chủ đạo PKD: "Sợi chỉ vàng".** Một trang web là nhân vật chính, luôn ở giữa khung hình. Một sợi chỉ màu vàng thương hiệu là hành trình của khách, từ "đây là ai?" tới "liên hệ ngay". Sợi chỉ được vẽ dần theo cuộn, nối chương này sang chương kia, và kết thúc ở nút liên hệ. Nút liên hệ ấy bay tới rồi hoá thành form liên hệ thật.
+
+| Chương | Mỗi nhịp nội dung ↔ trạng thái 3D |
+|---|---|
+| 01 Mở đầu | Trang web tách lớp, chữ hero mờ dần khi cuộn, các lớp ghép lại; đầu sợi chỉ phát sáng bắt đầu đi |
+| 02 Vấn đề (3 nhịp) | Câu 1 "hiểu ngay bạn bán gì?" → tiêu đề xáo trộn, sáng viền · Câu 2 "trên điện thoại?" → khung co cỡ điện thoại, nội dung tràn · Câu 3 "bước tiếp theo?" → nút liên hệ rơi mất; sợi chỉ thắt thành nút rối quanh trang |
+| 03 Tự kiểm tra | Bản vẽ khung dây + tia quét; **lựa chọn trong widget đổi luôn trang 3D** (chưa có web → khung trống, web cũ → lệch lạc, landing → dạng một trang dọc) |
+| 04 Dịch vụ (3 nhịp) | Sợi chỉ tách 3 nhánh tới 3 mô hình riêng: website doanh nghiệp, landing page, website danh mục sản phẩm; camera lướt theo, thẻ bên phải đổi theo |
+| 05 Bàn giao (5 nhịp) | Bản thiết kế duyệt (khung dây) → tên miền (thanh địa chỉ sáng) → quyền quản trị (chìa khoá) → form lưu thông tin (thẻ hoá ô nhập) → tài liệu hướng dẫn |
+| 06 Quy trình (5 nhịp) | 5 hạt trên sợi chỉ sáng dần; trang web được làm dần lên: phác → khung → thiết kế → kiểm tra (tia quét) → bàn giao (dạng điện thoại) |
+| 07 Cam kết (3 nhịp) | Sợi chỉ khép dần thành vòng quanh trang web |
+| 08 Hỏi đáp | Trang web lùi lại, mờ, nhường chỗ cho câu hỏi |
+| 09 Liên hệ | Mọi khối hội tụ thành nút liên hệ; nút bay tới đúng vị trí form trên trang và form hiện ra |
+
+**Kết nối nội dung**: mỗi chương kết bằng một câu nối dẫn sang chương sau (VI/EN, NEEDS_APPROVAL); giữa hai chương camera bay dọc sợi chỉ (nhô lên, lùi ra) chứ không cắt cảnh.
+
+**Kỹ thuật**: chương ghim bằng `position: sticky` (không chiếm quyền cuộn); một dòng thời gian chung (`story/timeline.ts`) cho cả chữ (lớp `is-active`/`is-past`, biến `--p`) và 3D (`story/director.ts` → `story/engine.ts`), nên chữ và hình luôn cùng nhịp. three.js chỉ tải sau `load` + idle (chunk 149 KB gzip). JS ban đầu 186,2 KB gzip (bản trước 183,8 KB).
+
+**Bản tĩnh** (giảm chuyển động / không WebGL / Save-Data / JS lỗi): không ghim, nội dung xếp dọc đầy đủ, poster SVG ở hero, không tải three.js.
+
+**Footer**: logo, mô tả, Zalo/điện thoại/email (đã quan sát trên phuckhanh.digital, G0 report), link trang chủ, chính sách quyền riêng tư, đổi ngôn ngữ; địa chỉ và mã số thuế để "Đang cập nhật" (`data-needs-approval`), chờ PO.
+
+**Header**: nút ngôn ngữ dạng VI | EN; đổi ngôn ngữ giữ nguyên chương đang đọc.
+
+## 4. Bản v1 (đã thay thế)
+
 
 **Câu chuyện 3D "giải phẫu một website"** (PRD FR-07), 1 bộ khối = 1 trang web mẫu (khung, menu, tiêu đề, ảnh, nút liên hệ, 3 thẻ, footer). Mỗi section là một trạng thái:
 
@@ -42,7 +71,7 @@ Kỹ thuật tương đương PKD tự viết: three.js (Lusion cũng dùng thre
 | 07–08 | Cam kết, Hỏi đáp | Cùng nội dung bố cục lại thành màn hình điện thoại | Ưu tiên di động |
 | 09 | Liên hệ | Mọi khối hội tụ thành một nút liên hệ sáng | Mọi thứ dẫn tới liên hệ |
 
-Kịch bản nằm ở `features/web-design/scene/states.ts` (thuần dữ liệu, có test), engine ở `scene/engine.ts`.
+(Mã v1 đã được thay bằng `features/web-design/story/*`.)
 
 **Chuyển cảnh**: nhãn chương `01 — Mở đầu` có vạch kẻ chạy ra; tiêu đề/thẻ hiện dần theo thứ tự khi cuộn tới; đường nối các bước quy trình; nền section là dải chuyển màu mềm thay cho khối cắt; thanh chương cố định bên trái (màn ≥1280px) để biết đang ở đâu và bấm nhảy.
 
@@ -57,7 +86,7 @@ Kịch bản nằm ở `features/web-design/scene/states.ts` (thuần dữ liệ
 
 **Theme**: màu 3D đọc trực tiếp từ token CSS hiện hành, đổi theo sáng/tối không cần tải lại. Không thêm màu mới.
 
-## 4. Chưa làm / đề xuất bước sau
+## 5. Chưa làm / đề xuất bước sau
 - E06: thay khối hình học bằng mô hình GLB do 3D Artist dựng (Draco/Meshopt, ≤ 1,5 MB), giữ nguyên kịch bản `states.ts`.
 - Lighthouse/axe/e2e trên thiết bị thật (môi trường cloud chỉ có GPU phần mềm SwiftShader nên không đo FPS thật).
-- Cảnh "Liên hệ" mới là khối vàng phẳng; có thể thêm hiệu ứng vòng sáng sau khi CD duyệt concept.
+- Môi trường quanh nhân vật mới chỉ là nền tối + bụi sáng; oryzo đổi cả không gian (bàn làm việc, studio). Bước sau có thể dựng 2–3 không gian (quầy cửa hàng, màn hình điện thoại trong tay) bằng GLB.

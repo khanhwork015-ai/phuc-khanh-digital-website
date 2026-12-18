@@ -1,3 +1,5 @@
+export type ChapterKey = "hero" | "problem" | "audit" | "services" | "deliverables" | "process" | "trust" | "faq" | "contact";
+
 export type Dict = {
   meta: { title: string; description: string };
   nav: { skip: string; switchLabel: string; switchHref: string; switchText: string; switchAria: string; themeToggle: string };
@@ -5,7 +7,11 @@ export type Dict = {
   scenes: {
     rail: string;
     hint: string;
-    chapters: Record<"hero" | "problem" | "audit" | "services" | "deliverables" | "process" | "trust" | "faq" | "contact", string>;
+    chapters: Record<ChapterKey, string>;
+    /** Câu nối cuối mỗi chương, dẫn sang chương kế: nội dung chạy liền một mạch. [NEEDS_APPROVAL] */
+    bridges: Record<Exclude<ChapterKey, "contact">, string>;
+    /** Dòng ý tưởng chủ đạo ở hero. [NEEDS_APPROVAL] */
+    thread: string;
   };
   draftNotice: string;
   hero: { eyebrow: string; title: string; lead: string; primary: string; secondary: string };
@@ -45,6 +51,26 @@ export type Dict = {
       optional: string;
     };
   };
-  footer: { line: string; email: string; phone: string; privacy: string; privacyHref: string };
+  footer: {
+    line: string;
+    tagline: string;
+    email: string;
+    phone: string;
+    zalo: string;
+    contactTitle: string;
+    linksTitle: string;
+    home: string;
+    privacy: string;
+    privacyHref: string;
+    legalTitle: string;
+    /** null = chưa có thông tin, hiển thị `pending` (NEEDS_APPROVAL). */
+    address: string | null;
+    taxId: string | null;
+    addressLabel: string;
+    taxIdLabel: string;
+    pending: string;
+    rights: string;
+    langTitle: string;
+  };
   logoAlt: string;
 };

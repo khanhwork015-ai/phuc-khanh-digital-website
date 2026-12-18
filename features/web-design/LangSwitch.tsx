@@ -8,10 +8,10 @@ export function LangSwitch({ href, hrefLang, label, text }: { href: string; href
       hrefLang={hrefLang}
       lang={hrefLang}
       aria-label={label}
-      className="rounded-md px-3 py-2 font-mono text-sm text-fg-2 hover:text-fg"
+      className="rounded px-2.5 py-1.5 text-fg-2 hover:text-fg"
       onClick={(e) => {
         let current = "";
-        document.querySelectorAll<HTMLElement>("[data-scene]").forEach((el) => {
+        document.querySelectorAll<HTMLElement>("[data-chapter]").forEach((el) => {
           if (el.getBoundingClientRect().top <= window.innerHeight * 0.5 && el.id) current = el.id;
         });
         if (current && current !== "hero") {

@@ -1,14 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { SceneHandle } from "./engine";
+import type { StoryHandle } from "./engine";
 
-// Điều kiện nạp 3D: có WebGL, không bật giảm chuyển động, không bật tiết kiệm dữ liệu.
-// Không đạt → giữ poster tĩnh trong hero (US-08), không tải three.js.
-function canRun3D() {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  if (conn?.saveData) return false;
+// Nạp 3D khi: có WebGL, không bật giảm chuyển động, không bật tiết kiệm dữ liệu (lớp "story" do script đầu trang gắn).
+// Không đạt → trang hiện bản tĩnh: nội dung xếp dọc bình thường, poster SVG ở hero, không tải three.js.
+function webglOk() {
   try {
     const c = document.createElement("canvas");
     return !!(c.getContext("webgl2") || c.getContext("webgl"));
@@ -19,32 +16,33 @@ function canRun3D() {
 
 const idle = (cb: () => void) => {
   const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
-  if (w.requestIdleCallback) w.requestIdleCallback(cb, { timeout: 2500 });
-  else setTimeout(cb, 300);
+  if (w.requestIdleCallback) w.requestIdleCallback(cb, { timeout: 2000 });
+  else setTimeout(cb, 250);
 };
 
-export function SceneStage() {
+export function StoryStage() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    let handle: SceneHandle | undefined;
+    const root = document.documentElement;
+    let handle: StoryHandle | undefined;
     let cancelled = false;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const start = () => {
-      if (cancelled || handle || !canRun3D() || !canvasRef.current) return;
-      // three.js chỉ được tải ở đây, sau khi trang đã vẽ xong nội dung chính.
-      import("./engine").then(({ mountScene }) => {
+      if (cancelled || handle || !root.classList.contains("story") || !canvasRef.current) return;
+      if (!webglOk()) { root.classList.remove("story"); return; }
+      // three.js chỉ tải ở đây, sau khi trang đã vẽ xong nội dung chính.
+      import("./engine").then(({ mountStory }) => {
         if (cancelled || !canvasRef.current) return;
-        const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-scene]"));
-        const mobile = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
+        const mobile = window.matchMedia("(max-width: 767px)").matches;
         try {
-          handle = mountScene(canvasRef.current, sections, { mobile });
+          handle = mountStory(canvasRef.current, { mobile });
           setReady(true);
-          document.documentElement.classList.add("scene-on");
+          root.classList.add("scene-on");
         } catch {
-          // WebGL lỗi khi khởi tạo: giữ poster tĩnh.
+          root.classList.remove("story");
         }
       });
     };
@@ -52,9 +50,13 @@ export function SceneStage() {
       handle?.dispose();
       handle = undefined;
       setReady(false);
-      document.documentElement.classList.remove("scene-on");
+      root.classList.remove("scene-on");
     };
-    const onMotion = () => (motion.matches ? stop() : start());
+    const onMotion = () => {
+      if (motion.matches) { stop(); root.classList.remove("story"); }
+      else { root.classList.add("story"); start(); }
+      window.dispatchEvent(new Event("resize"));
+    };
 
     if (document.readyState === "complete") idle(start);
     else window.addEventListener("load", () => idle(start), { once: true });

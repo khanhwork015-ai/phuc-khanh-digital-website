@@ -3,7 +3,7 @@
 export function HeroPoster() {
   const block = "fill-elevated stroke-line-accent";
   return (
-    <svg viewBox="0 0 600 500" aria-hidden="true" className="hero-poster pointer-events-none absolute right-0 top-1/2 hidden w-[38%] max-w-[540px] -translate-y-1/2 lg:block">
+    <svg viewBox="0 0 600 500" aria-hidden="true" className="hero-poster pointer-events-none absolute right-0 top-[58%] hidden w-[38%] max-w-[540px] -translate-y-1/2 lg:block">
       <g transform="translate(20 64) skewY(-4)">
         <rect x="0" y="0" width="560" height="392" rx="18" className="fill-surface stroke-line-strong" strokeWidth="1.5" />
         <rect x="28" y="24" width="504" height="20" rx="8" className={block} />
