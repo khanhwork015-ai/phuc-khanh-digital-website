@@ -7,6 +7,7 @@ import { LangSwitch } from "./LangSwitch";
 import { ThemeToggle } from "./ThemeToggle";
 
 const PROFILE_URL = "https://phuckhanh.digital/profile";
+const HOME_URL = "https://phuckhanh.digital/";
 
 // Header theo bố cục phuckhanh.digital: trong suốt ở đầu trang, có nền mờ + viền khi cuộn; menu mục trong trang
 // (màn rộng), chọn giao diện, Profile, Nhận tư vấn; màn hẹp gom vào nút menu. Thêm nút VI | EN cho trang song ngữ.
@@ -31,10 +32,11 @@ export function SiteHeader({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
     <header className={`site-header fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-300 ease-out ${solid ? "border-line bg-canvas/75 backdrop-blur-xl backdrop-saturate-150" : "border-transparent bg-transparent"}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-3.5 focus:py-2 focus:text-sm focus:font-semibold focus:text-on-accent">{d.nav.skip}</a>
       <nav aria-label={d.nav.main} className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 md:px-8">
-        <a href={locale === "vi" ? "/thiet-ke-website" : "/en/web-design"} aria-label={d.logoAlt} className="shrink-0 rounded-lg">
+        <a href={HOME_URL} aria-label={d.logoAlt} className="shrink-0 rounded-lg">
           <BrandLogo alt={d.logoAlt} />
         </a>
         <ul className="hidden items-center gap-1 lg:flex">
+          <li><a href={HOME_URL} className="whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium text-fg-2 transition-colors duration-200 hover:text-fg">{locale === "vi" ? "Trang chủ" : "Home"}</a></li>
           {d.nav.links.map((l) => (
             <li key={l.href}><a href={l.href} className="whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium text-fg-2 transition-colors duration-200 hover:text-fg">{l.label}</a></li>
           ))}
@@ -55,6 +57,7 @@ export function SiteHeader({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
       <div id="site-menu" aria-hidden={!open} className={`site-menu lg:hidden ${open ? "is-open" : ""}`}>
         <div className="overflow-hidden border-t border-line">
           <ul className="site-menu-inner mx-auto grid max-w-7xl gap-1 px-5 py-4 md:px-8">
+            <li><a href={HOME_URL} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-3 text-base font-medium text-fg-2 transition-colors hover:bg-surface hover:text-fg">{locale === "vi" ? "Trang chủ" : "Home"}</a></li>
             {d.nav.links.map((l) => (
               <li key={l.href}><a href={l.href} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-3 text-base font-medium text-fg-2 transition-colors hover:bg-surface hover:text-fg">{l.label}</a></li>
             ))}
