@@ -118,16 +118,25 @@ export function WebDesignPage({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
           </div>
         </section>
 
-        {/* 02 Vấn đề: mỗi câu hỏi làm hỏng một phần của logo 3D. */}
+        {/* 02 Vấn đề: desktop đổi theo 3D; mobile/tablet xếp thẻ dọc kèm SVG sắc nét. */}
         <Chapter id="problem" d={d} side="right" head={<H2 id="problem">{d.problem.title}</H2>}>
           <ol className="swap mt-10">
-            {d.problem.items.map((it, i) => (
-              <li key={it.q} data-s={i} className="step-card">
-                <Count i={i} n={d.problem.items.length} />
-                <h3 className="mt-3 text-2xl font-semibold leading-snug md:text-3xl"><Words className="fx-in" text={it.q} /></h3>
-                <p className={`mt-4 ${body}`}>{it.a}</p>
-              </li>
-            ))}
+            {d.problem.items.map((it, i) => {
+              const svg = ["/story/phone-bad1.svg", "/story/phone-bad2.svg", "/story/phone-bad3.svg"][i];
+              return (
+                <li key={it.q} data-s={i} data-reveal className="step-card mobile-art-card">
+                  {svg && (
+                    <div className="mobile-svg-wrap mb-5 overflow-hidden rounded-xl border border-line bg-canvas/80 p-3">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={svg} alt="" loading="lazy" className="mx-auto block h-auto max-h-56 w-auto" />
+                    </div>
+                  )}
+                  <Count i={i} n={d.problem.items.length} />
+                  <h3 className="mt-3 text-2xl font-semibold leading-snug md:text-3xl"><Words className="fx-in" text={it.q} /></h3>
+                  <p className={`mt-4 ${body}`}>{it.a}</p>
+                </li>
+              );
+            })}
           </ol>
         </Chapter>
 
@@ -144,15 +153,24 @@ export function WebDesignPage({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
             ))}
           </ol>
           <div className="swap mt-8">
-            {d.services.items.map((s, i) => (
-              <article key={s.id} data-s={i} className="step-card">
-                <h3 className="text-2xl font-semibold md:text-3xl">{s.name}</h3>
-                <p className={`mt-3 ${body}`}>{s.for}</p>
-                <ul className="mt-5 space-y-2.5 text-lg text-fg/80">
-                  {s.includes.map((x) => <li key={x} className="flex gap-3"><span aria-hidden="true" className="mt-3 block h-px w-4 flex-none bg-accent" />{x}</li>)}
-                </ul>
-              </article>
-            ))}
+            {d.services.items.map((s, i) => {
+              const svg = ["/story/phone-site.svg", "/story/phone-landing.svg", "/story/tablet-catalog.svg"][i];
+              return (
+                <article key={s.id} data-s={i} data-reveal className="step-card mobile-art-card">
+                  {svg && (
+                    <div className="mobile-svg-wrap mb-5 overflow-hidden rounded-xl border border-line bg-canvas/80 p-3">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={svg} alt="" loading="lazy" className="mx-auto block h-auto max-h-60 w-auto" />
+                    </div>
+                  )}
+                  <h3 className="text-2xl font-semibold md:text-3xl">{s.name}</h3>
+                  <p className={`mt-3 ${body}`}>{s.for}</p>
+                  <ul className="mt-5 space-y-2.5 text-lg text-fg/80">
+                    {s.includes.map((x) => <li key={x} className="flex gap-3"><span aria-hidden="true" className="mt-3 block h-px w-4 flex-none bg-accent" />{x}</li>)}
+                  </ul>
+                </article>
+              );
+            })}
           </div>
         </Chapter>
 
@@ -183,13 +201,13 @@ export function WebDesignPage({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
           </ol>
         </Chapter>
 
-        {/* 07 Cam kết: sợi chỉ khép thành vòng quanh logo. */}
+        {/* 07 Cam kết: sợi chỉ khép thành vòng quanh logo (desktop); thẻ sạch gọn (mobile/tablet). */}
         <Chapter id="trust" d={d} head={<H2 id="trust">{d.trust.title}</H2>}>
           <ol className="swap mt-10">
             {d.trust.points.map((p, i) => (
-              <li key={p} data-s={i} className="step-card">
+              <li key={p} data-s={i} data-reveal className="step-card mobile-art-card">
                 <Count i={i} n={d.trust.points.length} />
-                <p className="mt-4 text-3xl font-semibold leading-snug md:text-4xl"><Words className="fx-in" text={p} /></p>
+                <p className="mt-4 text-2xl font-semibold leading-snug md:text-4xl"><Words className="fx-in" text={p} /></p>
               </li>
             ))}
           </ol>
