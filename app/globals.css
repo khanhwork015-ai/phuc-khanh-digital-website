@@ -171,8 +171,13 @@ html:not(.scene-on) .hero-poster { position: absolute; right: 2rem; top: 50%; wi
 @media (pointer: coarse), (max-width: 1100px) {
   .scene-stage, .scene-scrim { display: none !important; }
   html:not(.scene-on) .hero-poster { display: none !important; }
-  .chapter-hero { padding-top: 6.5rem; padding-bottom: 3rem; }
-  .chapter:not(.chapter-hero) { padding-top: 3.5rem; padding-bottom: 3.5rem; }
+  .chapter-hero { padding-top: 0; padding-bottom: 0; }
+  html:not(.story) .chapter-hero > .chapter-stage { padding-top: calc(var(--header-h) + 1.5rem); padding-bottom: 2.5rem; }
+  .chapter:not(.chapter-hero) { padding-top: 0; padding-bottom: 0; }
+  .chapter:not(.chapter-hero) > .chapter-stage { padding-block: 2.75rem; }
+  .hero-copy h1 { font-size: clamp(2rem, 9.2vw, 2.5rem); margin-top: 0.9rem; }
+  .hero-copy .mt-6 { margin-top: 1rem; }
+  .hero-copy .mt-8 { margin-top: 1.25rem; }
   .mobile-svg-wrap { display: block; }
   .mobile-art-card {
     border: 1px solid var(--color-line);
