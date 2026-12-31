@@ -89,9 +89,9 @@ export function mountStory(canvas: HTMLCanvasElement, opts: { mobile: boolean; l
   // lite = điện thoại/tablet (màn cảm ứng hoặc hẹp): bỏ khử răng cưa, ít hạt bụi, ảnh màn hình nhỏ hơn, chỉ vẽ khi có thay đổi.
   const lite = mobile || !!opts.lite;
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: !lite, powerPreference: lite ? "low-power" : "high-performance" });
-  // Độ phân giải tự điều chỉnh: bắt đầu ở mức trần, hạ dần khi khung hình chậm, nâng lại khi mượt.
-  const maxPR = Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2);
-  const minPR = Math.min(maxPR, lite ? 0.75 : 1);
+  // Độ phân giải tự điều chỉnh: giới hạn trần thấp hơn để tránh nghẽn GPU trên màn HiDPI / iGPU.
+  const maxPR = Math.min(window.devicePixelRatio || 1, lite ? 1.0 : 1.25);
+  const minPR = Math.min(maxPR, 0.7);
   let pr = maxPR;
   renderer.setPixelRatio(pr);
   renderer.outputColorSpace = SRGBColorSpace;
@@ -248,7 +248,7 @@ export function mountStory(canvas: HTMLCanvasElement, opts: { mobile: boolean; l
   scene.add(morph);
 
   // ---------- Bụi sáng ----------
-  const count = mobile ? 240 : lite ? 360 : 800;
+  const count = mobile ? 120 : lite ? 200 : 320;
   const span = anchor(CHAPTERS.length - 1).x + 30;
   const pos = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
@@ -452,7 +452,7 @@ export function mountStory(canvas: HTMLCanvasElement, opts: { mobile: boolean; l
     canvas.style.opacity = String(Math.max(0, Math.min(1, g("fade"))));
   }
 
-  let raf = 0, last = performance.now(), first = true;
+  let raf = 0, last = performance.now(), first = true, lastDraw = 0;
   function frame(now: number) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - last) / 1000);
@@ -469,25 +469,29 @@ export function mountStory(canvas: HTMLCanvasElement, opts: { mobile: boolean; l
       current[i] = current[i]! + d * (i === GI.zoom || i === GI.back ? kz : kk);
       if (Math.abs(d) > moved) moved = Math.abs(d);
     }
+    const pMoved = Math.abs(pointerX - px) > 1e-3 || Math.abs(pointerY - py) > 1e-3;
     px += (pointerX - px) * (1 - Math.exp(-dt * 3));
     py += (pointerY - py) * (1 - Math.exp(-dt * 3));
-    // Điện thoại: chỉ vẽ khi có thay đổi (tiết kiệm pin), trừ lúc đang rung / đổi ảnh màn hình.
+    // Chỉ vẽ tối đa tốc độ khi đang tương tác; khi đứng yên hạ còn ~15fps trên desktop (mobile nghỉ hẳn) để giảm tải GPU.
     const fading = devices.some((d) => d.screen.next >= 0);
-    if (!lite || moved > 1e-4 || needs || fading || g("shake") > 0.01) {
+    const active = moved > 1e-4 || pMoved || needs || fading || g("shake") > 0.01;
+    const idleDue = !lite && now - lastDraw >= 66;
+    if (active || idleDue) {
       apply(now / 1000, dt);
       renderer.render(scene, camera);
+      lastDraw = now;
       needs = false;
-      adapt(dt);
+      if (active) adapt(dt);
     } else slow = fast = 0;
   }
-  // Đo thời gian giữa các khung hình đang vẽ liên tục: chậm (> 24ms) suốt ~0,6s → hạ độ phân giải 15%;
-  // nhanh (< 14ms) suốt ~3s → nâng lại. Chỉ đổi khi thật cần nên không nhấp nháy.
+  // Đo thời gian giữa các khung hình đang vẽ liên tục: chậm (> 26ms) suốt ~0,35s → hạ độ phân giải 20%;
+  // nhanh (< 14ms) suốt ~3s → nâng lại.
   let slow = 0, fast = 0;
   function adapt(dt: number) {
     if (dt <= 0 || dt > 0.1) return;
-    if (dt > 0.024) { slow += dt; fast = 0; } else if (dt < 0.014) { fast += dt; slow = 0; } else { slow = fast = 0; }
+    if (dt > 0.026) { slow += dt; fast = 0; } else if (dt < 0.014) { fast += dt; slow = 0; } else { slow = fast = 0; }
     let next = pr;
-    if (slow > 0.6 && pr > minPR) next = Math.max(minPR, pr * 0.85);
+    if (slow > 0.35 && pr > minPR) next = Math.max(minPR, pr * 0.8);
     else if (fast > 3 && pr < maxPR) next = Math.min(maxPR, pr * 1.15);
     if (next !== pr) {
       pr = next; slow = fast = 0;

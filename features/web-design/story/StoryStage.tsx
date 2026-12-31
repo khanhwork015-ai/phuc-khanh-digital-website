@@ -28,7 +28,6 @@ export function StoryStage() {
     const root = document.documentElement;
     let handle: StoryHandle | undefined;
     let cancelled = false;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const start = () => {
       if (cancelled || handle || !root.classList.contains("story") || !canvasRef.current) return;
@@ -54,18 +53,10 @@ export function StoryStage() {
       setReady(false);
       root.classList.remove("scene-on");
     };
-    const onMotion = () => {
-      if (motion.matches) { stop(); root.classList.remove("story"); }
-      else { root.classList.add("story"); start(); }
-      window.dispatchEvent(new Event("resize"));
-    };
-
     if (document.readyState === "complete") idle(start);
     else window.addEventListener("load", () => idle(start), { once: true });
-    motion.addEventListener("change", onMotion);
     return () => {
       cancelled = true;
-      motion.removeEventListener("change", onMotion);
       stop();
     };
   }, []);

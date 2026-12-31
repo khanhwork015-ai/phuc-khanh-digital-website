@@ -20,8 +20,9 @@ export function Timeline() {
     const scrubs = Array.from(document.querySelectorAll<HTMLElement>("[data-scrub]"));
     let raf = 0;
 
-    // Tự chạy nhịp: khoá cuộn ở đầu chương, chạy hết nhịp theo thời gian rồi mở khoá.
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // Tự chạy nhịp: chỉ bật cho tablet / mobile (khớp breakpoint StoryStage & globals.css).
+    // Desktop giữ nguyên cuộn tay theo tiến độ thật, không khoá cuộn.
+    const touchOrCompact = window.matchMedia("(pointer: coarse), (max-width: 1100px)");
     const auto = els.map((el) => STEPS[el.id as ChapterId] > 1);
     const played = els.map(() => false);
     const lastTop = els.map(() => Infinity);
@@ -63,7 +64,8 @@ export function Timeline() {
       const pinned = els.map((el) => story && el.hasAttribute("data-pin"));
       const st = computeTimeline(rects.map((r) => ({ top: r.top, height: r.height })), pinned, vh);
       const now = performance.now();
-      const useAuto = story && !reduce.matches;
+      const useAuto = story && touchOrCompact.matches;
+      if (!useAuto && playing >= 0) endPlay();
       els.forEach((_, k) => {
         if (!useAuto || !pinned[k] || !auto[k]) return;
         const r = rects[k]!;
