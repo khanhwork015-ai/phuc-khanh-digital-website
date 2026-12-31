@@ -28,18 +28,23 @@ export function StoryStage() {
     const root = document.documentElement;
     let handle: StoryHandle | undefined;
     let cancelled = false;
+    // Desktop giữ nguyên 3D WebGL đầy đủ; tablet / mobile chuyển sang giao diện SVG vector sắc nét + cuộn dọc mượt.
+    const compact = window.matchMedia("(pointer: coarse), (max-width: 1100px)");
 
+    const stop = () => {
+      handle?.dispose();
+      handle = undefined;
+      setReady(false);
+      root.classList.remove("scene-on");
+    };
     const start = () => {
-      if (cancelled || handle || !root.classList.contains("story") || !canvasRef.current) return;
+      if (cancelled || handle || compact.matches || !root.classList.contains("story") || !canvasRef.current) return;
       if (!webglOk()) { root.classList.remove("story"); return; }
-      // three.js chỉ tải ở đây, sau khi trang đã vẽ xong nội dung chính.
+      // three.js chỉ tải trên desktop, sau khi trang đã vẽ xong nội dung chính.
       import("./engine").then(({ mountStory }) => {
-        if (cancelled || !canvasRef.current) return;
-        const mobile = window.matchMedia("(max-width: 767px)").matches;
-        // Tablet / máy cảm ứng: giữ bố cục desktop nhưng vẽ nhẹ hơn.
-        const lite = mobile || window.matchMedia("(pointer: coarse), (max-width: 1100px)").matches;
+        if (cancelled || compact.matches || !canvasRef.current) return;
         try {
-          handle = mountStory(canvasRef.current, { mobile, lite });
+          handle = mountStory(canvasRef.current, { mobile: false, lite: false });
           setReady(true);
           root.classList.add("scene-on");
         } catch {
@@ -47,16 +52,28 @@ export function StoryStage() {
         }
       });
     };
-    const stop = () => {
-      handle?.dispose();
-      handle = undefined;
-      setReady(false);
-      root.classList.remove("scene-on");
+    const onResizeMode = () => {
+      if (compact.matches) {
+        stop();
+        root.classList.remove("story");
+      } else {
+        root.classList.add("story");
+        start();
+      }
+      window.dispatchEvent(new Event("resize"));
     };
-    if (document.readyState === "complete") idle(start);
-    else window.addEventListener("load", () => idle(start), { once: true });
+
+    if (compact.matches) {
+      root.classList.remove("story");
+    } else if (document.readyState === "complete") {
+      idle(start);
+    } else {
+      window.addEventListener("load", () => idle(start), { once: true });
+    }
+    compact.addEventListener("change", onResizeMode);
     return () => {
       cancelled = true;
+      compact.removeEventListener("change", onResizeMode);
       stop();
     };
   }, []);
