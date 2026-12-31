@@ -178,7 +178,7 @@ export function WebDesignPage({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
         <Chapter id="deliverables" d={d} head={<H2 id="deliverables">{d.deliverables.title}</H2>}>
           <ol className="stack mt-8">
             {d.deliverables.items.map((it, i) => (
-              <li key={it} data-s={i} className="stack-item flex items-baseline gap-5 border-b border-line py-4">
+              <li key={it} data-s={i} data-reveal style={{ "--i": i } as React.CSSProperties} className="stack-item flex items-baseline gap-5 border-b border-line py-4">
                 <span className="font-mono text-[15px] font-semibold text-accent">{two(i + 1)}</span>
                 <span className="text-lg md:text-xl">{it}</span>
               </li>
@@ -190,7 +190,7 @@ export function WebDesignPage({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
         <Chapter id="process" d={d} head={<H2 id="process">{d.process.title}</H2>}>
           <ol className="stack mt-8">
             {d.process.steps.map((s, i) => (
-              <li key={s.name} data-s={i} className="stack-item process-item border-l-2 border-line py-2.5 pl-6">
+              <li key={s.name} data-s={i} data-reveal style={{ "--i": i } as React.CSSProperties} className="stack-item process-item border-l-2 border-line py-2.5 pl-6">
                 <h3 className="flex items-baseline gap-4 text-xl font-semibold md:text-2xl">
                   <span className="font-mono text-[15px] font-semibold text-accent">{two(i + 1)}</span>
                   {s.name}
@@ -234,7 +234,7 @@ export function WebDesignPage({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
             </>
           }
         >
-          <div className="form-card mt-10 rounded-2xl bg-surface/95 p-6 shadow-2xl shadow-black/30 ring-1 ring-line md:p-8" data-morph-target>
+          <div data-reveal className="form-card mt-10 rounded-2xl bg-surface/95 p-6 shadow-2xl shadow-black/30 ring-1 ring-line md:p-8" data-morph-target>
             <LeadForm f={d.contact.form} locale={locale} />
           </div>
         </Chapter>

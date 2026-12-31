@@ -11,11 +11,13 @@ export function AuditWidget({ a }: { a: Dict["audit"] }) {
   return (
     <>
       <fieldset className="mt-8">
-        <legend className="mb-4 text-lg font-medium md:text-xl">{a.question}</legend>
+        <legend data-reveal className="mb-4 text-lg font-medium md:text-xl">{a.question}</legend>
         <div className="grid gap-3">
-          {a.options.map((o) => (
+          {a.options.map((o, i) => (
             <label
               key={o.id}
+              data-reveal
+              style={{ "--i": i + 1 } as React.CSSProperties}
               className="flex min-h-12 cursor-pointer items-center gap-4 rounded-xl border border-line-strong bg-surface/70 px-5 py-3.5 text-lg transition-colors hover:border-line-accent has-checked:border-accent has-checked:bg-accent-muted"
             >
               <input
@@ -31,7 +33,7 @@ export function AuditWidget({ a }: { a: Dict["audit"] }) {
           ))}
         </div>
       </fieldset>
-      <div aria-live="polite" className="audit-result mt-8 border-l-2 border-accent pl-6">
+      <div aria-live="polite" data-reveal style={{ "--i": a.options.length + 1 } as React.CSSProperties} className="audit-result mt-8 border-l-2 border-accent pl-6">
         {option ? (
           <>
             <p className="chapter-label inline-flex rounded-full font-mono text-[15px] font-semibold uppercase tracking-[0.18em] text-accent">{a.resultTitle}</p>

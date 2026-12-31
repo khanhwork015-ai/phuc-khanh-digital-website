@@ -13,7 +13,7 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
         const on = open === i;
         const id = `${base}-${i}`;
         return (
-          <li key={it.q} className={`faq-item border-b border-line ${on ? "is-open" : ""}`}>
+          <li key={it.q} data-reveal style={{ "--i": i } as React.CSSProperties} className={`faq-item border-b border-line ${on ? "is-open" : ""}`}>
             <h3>
               <button
                 type="button"
