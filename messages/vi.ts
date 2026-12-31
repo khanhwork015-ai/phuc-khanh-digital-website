@@ -81,7 +81,7 @@ export const vi: Dict = {
   },
   trust: {
     title: "Vì sao chọn Phúc Khánh Digital",
-    points: ["Bạn duyệt từng bước trước khi chúng tôi làm tiếp", "Bạn giữ quyền sở hữu tên miền và nội dung", "Không hứa hẹn thứ hạng Google"],
+    points: ["Bạn duyệt từng bước trước khi chúng tôi làm tiếp", "Bạn giữ quyền sở hữu tên miền và nội dung", "Tối ưu sẵn cho điện thoại, tốc độ tải và SEO cơ bản"],
   },
   faq: {
     title: "Câu hỏi thường gặp",

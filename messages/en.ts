@@ -80,7 +80,7 @@ export const en: Dict = {
   },
   trust: {
     title: "Why Phuc Khanh Digital",
-    points: ["You approve each step before we move on", "You own your domain and content", "No promises of Google rankings"],
+    points: ["You approve each step before we move on", "You own your domain and content", "Built for mobile, fast loading, and basic SEO"],
   },
   faq: {
     title: "FAQ",
