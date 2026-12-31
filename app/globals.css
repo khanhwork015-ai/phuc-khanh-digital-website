@@ -179,20 +179,42 @@ html:not(.scene-on) .hero-poster { position: absolute; right: 2rem; top: 50%; wi
   .hero-copy .mt-6 { margin-top: 1rem; }
   .hero-copy .mt-8 { margin-top: 1.25rem; }
 
-  /* Nâng cấp thẩm mỹ cho mobile/tablet (thuần CSS GPU-light, giữ nguyên 60fps): */
-  .chapter-hero {
-    background:
-      radial-gradient(ellipse 85% 55% at 50% 10%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 70%),
-      radial-gradient(circle at 85% 65%, color-mix(in srgb, var(--color-accent) 7%, transparent), transparent 55%),
-      linear-gradient(to right, rgb(255 255 255 / 0.025) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(255 255 255 / 0.025) 1px, transparent 1px);
-    background-size: auto, auto, 32px 32px, 32px 32px;
-  }
-  .chapter:not(.chapter-hero):nth-of-type(even) {
-    background: radial-gradient(ellipse 80% 50% at 85% 15%, color-mix(in srgb, var(--color-accent) 8%, transparent), transparent 70%);
-  }
+  /* Nền liền mạch 1 thể cho toàn trang mobile/tablet (không cắt ngang giữa các chương, giữ nguyên 60fps). */
+  .chapter-hero,
+  .chapter:not(.chapter-hero):nth-of-type(even),
   .chapter:not(.chapter-hero):nth-of-type(odd) {
-    background: radial-gradient(ellipse 75% 45% at 15% 20%, color-mix(in srgb, var(--color-accent) 6%, transparent), transparent 70%);
+    background: none;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 85% 55% at 50% 6%, color-mix(in srgb, var(--color-accent) 13%, transparent), transparent 68%),
+      radial-gradient(ellipse 75% 45% at 92% 72%, color-mix(in srgb, var(--color-accent) 7%, transparent), transparent 65%),
+      radial-gradient(ellipse 65% 40% at 8% 48%, color-mix(in srgb, var(--color-accent) 5%, transparent), transparent 62%),
+      linear-gradient(to right, rgb(255 255 255 / 0.024) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.024) 1px, transparent 1px);
+    background-size: auto, auto, auto, 32px 32px, 32px 32px;
+  }
+  /* Đường nối dọc vàng mảnh dưới câu nối cuối chương, dẫn mắt liền mạch sang chương kế tiếp. */
+  .bridge {
+    position: relative;
+    margin-top: 2rem;
+    padding-bottom: 1.5rem;
+    font-size: 0.95rem;
+  }
+  .bridge::after {
+    content: "";
+    position: absolute;
+    left: 1rem;
+    bottom: -1.75rem;
+    width: 1px;
+    height: 2.5rem;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--color-accent) 55%, transparent), transparent);
+    pointer-events: none;
   }
   /* Thanh tiến độ đọc màu vàng mảnh chạy ở mép dưới header (chỉ trình duyệt hỗ trợ scroll timeline, không tốn JS). */
   @supports (animation-timeline: scroll()) {
