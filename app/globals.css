@@ -178,12 +178,124 @@ html:not(.scene-on) .hero-poster { position: absolute; right: 2rem; top: 50%; wi
   .hero-copy h1 { font-size: clamp(2rem, 9.2vw, 2.5rem); margin-top: 0.9rem; }
   .hero-copy .mt-6 { margin-top: 1rem; }
   .hero-copy .mt-8 { margin-top: 1.25rem; }
-  .mobile-svg-wrap { display: block; }
+
+  /* Nâng cấp thẩm mỹ cho mobile/tablet (thuần CSS GPU-light, giữ nguyên 60fps): */
+  .chapter-hero {
+    background:
+      radial-gradient(ellipse 85% 55% at 50% 10%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 70%),
+      radial-gradient(circle at 85% 65%, color-mix(in srgb, var(--color-accent) 7%, transparent), transparent 55%),
+      linear-gradient(to right, rgb(255 255 255 / 0.025) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.025) 1px, transparent 1px);
+    background-size: auto, auto, 32px 32px, 32px 32px;
+  }
+  .chapter:not(.chapter-hero):nth-of-type(even) {
+    background: radial-gradient(ellipse 80% 50% at 85% 15%, color-mix(in srgb, var(--color-accent) 8%, transparent), transparent 70%);
+  }
+  .chapter:not(.chapter-hero):nth-of-type(odd) {
+    background: radial-gradient(ellipse 75% 45% at 15% 20%, color-mix(in srgb, var(--color-accent) 6%, transparent), transparent 70%);
+  }
+  /* Thanh tiến độ đọc màu vàng mảnh chạy ở mép dưới header (chỉ trình duyệt hỗ trợ scroll timeline, không tốn JS). */
+  @supports (animation-timeline: scroll()) {
+    @keyframes pkd-read-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .site-header::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -1px 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--color-accent), #f5d882);
+      transform-origin: left;
+      animation: pkd-read-bar linear both;
+      animation-timeline: scroll(root);
+      pointer-events: none;
+    }
+  }
+  /* Nút CTA chính có vệt sáng lướt nhẹ GPU-only. */
+  @keyframes pkd-sheen {
+    0%, 72% { transform: translateX(-140%) skewX(-18deg); }
+    100% { transform: translateX(260%) skewX(-18deg); }
+  }
+  [data-cta="hero_zalo"], [data-cta="contact_zalo"] {
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 28px -10px color-mix(in srgb, var(--color-accent) 55%, transparent);
+  }
+  [data-cta="hero_zalo"]::after, [data-cta="contact_zalo"]::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
+    animation: pkd-sheen 4.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  /* Nhãn chương dạng pill viền vàng tinh tế. */
+  .chapter-label {
+    border: 1px solid color-mix(in srgb, var(--color-accent) 32%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 8%, var(--color-canvas));
+    margin-left: 0;
+    padding: 0.35rem 0.9rem;
+  }
+  .mobile-svg-wrap {
+    display: block;
+    background: radial-gradient(ellipse 80% 70% at 50% 35%, color-mix(in srgb, var(--color-accent) 10%, transparent), var(--color-canvas) 85%);
+    border-color: color-mix(in srgb, var(--color-accent) 22%, var(--color-line));
+  }
   .mobile-art-card {
-    border: 1px solid var(--color-line);
-    border-radius: 1.15rem;
-    background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+    position: relative;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 18%, var(--color-line));
+    border-radius: 1.25rem;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--color-surface) 96%, var(--color-accent) 4%), color-mix(in srgb, var(--color-canvas) 95%, transparent));
     padding: 1.25rem;
+    box-shadow: 0 16px 36px -22px rgb(0 0 0 / 0.65);
+    overflow: hidden;
+  }
+  .mobile-art-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 1.25rem auto 1.25rem;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-accent) 60%, transparent), transparent);
+    pointer-events: none;
+  }
+  /* Huy hiệu số cho mục Bàn giao (05) & Timeline vàng cho Quy trình (06). */
+  #deliverables .stack-item {
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--color-surface) 75%, transparent);
+    padding: 0.95rem 1rem;
+    margin-bottom: 0.65rem;
+  }
+  #deliverables .stack-item > span:first-child {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    border-radius: 0.65rem;
+    background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-accent) 32%, transparent);
+    font-size: 13px;
+  }
+  #process .stack {
+    position: relative;
+    padding-left: 0.25rem;
+  }
+  #process .process-item {
+    border-left: 2px solid color-mix(in srgb, var(--color-accent) 40%, var(--color-line));
+    padding-left: 1.25rem;
+    padding-block: 0.85rem;
+    position: relative;
+  }
+  #process .process-item::before {
+    content: "";
+    position: absolute;
+    left: -6px;
+    top: 1.2rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 18%, transparent);
   }
   .stack-tabs { display: none; }
   .bridge { margin-top: 2rem; font-size: 0.95rem; }
