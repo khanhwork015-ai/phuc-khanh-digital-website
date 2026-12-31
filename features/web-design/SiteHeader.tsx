@@ -48,22 +48,24 @@ export function SiteHeader({ d, locale }: { d: Dict; locale: "vi" | "en" }) {
           <a href={PROFILE_URL} className="hidden h-9 items-center rounded-xl border border-line-strong px-4 text-sm font-semibold text-fg transition-[border-color,transform] duration-200 hover:-translate-y-px hover:border-fg-3 md:inline-flex">{d.nav.profile}</a>
           <a href="#contact" className="hidden h-9 items-center rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-accent-hover sm:inline-flex" data-cta="header_contact">{d.nav.cta}</a>
           <button type="button" aria-label={d.nav.menu} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((v) => !v)} className="inline-flex size-10 items-center justify-center rounded-xl border border-line text-fg-2 transition-colors hover:border-line-strong hover:text-fg lg:hidden">
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">{open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" className={`size-5 transition-transform duration-300 ease-out ${open ? "rotate-90" : ""}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">{open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg>
           </button>
         </div>
       </nav>
-      <div id="site-menu" hidden={!open} className="border-t border-line lg:hidden">
-        <ul className="mx-auto grid max-w-7xl gap-1 px-5 py-4 md:px-8">
-          {d.nav.links.map((l) => (
-            <li key={l.href}><a href={l.href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-3 text-base font-medium text-fg-2 hover:bg-surface hover:text-fg">{l.label}</a></li>
-          ))}
-          <li className="mt-2 flex flex-wrap items-center gap-2 px-3">
-            <a href="#contact" onClick={() => setOpen(false)} className="inline-flex h-11 items-center rounded-xl bg-accent px-5 font-semibold text-on-accent">{d.nav.cta}</a>
-            <a href={PROFILE_URL} className="inline-flex h-11 items-center rounded-xl border border-line-strong px-5 font-semibold">{d.nav.profile}</a>
-            <a href={d.nav.switchHref} hrefLang={other} lang={other} className="inline-flex h-11 items-center rounded-xl border border-line px-4 font-mono text-sm text-fg-2">{d.nav.switchText}</a>
-          </li>
-          <li className="mt-2 px-3 sm:hidden"><ThemeToggle label={d.nav.themeToggle} names={d.nav.theme} /></li>
-        </ul>
+      <div id="site-menu" aria-hidden={!open} className={`site-menu lg:hidden ${open ? "is-open" : ""}`}>
+        <div className="overflow-hidden border-t border-line">
+          <ul className="site-menu-inner mx-auto grid max-w-7xl gap-1 px-5 py-4 md:px-8">
+            {d.nav.links.map((l) => (
+              <li key={l.href}><a href={l.href} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-3 text-base font-medium text-fg-2 transition-colors hover:bg-surface hover:text-fg">{l.label}</a></li>
+            ))}
+            <li className="mt-2 flex flex-wrap items-center gap-2 px-3">
+              <a href="#contact" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} className="inline-flex h-11 items-center rounded-xl bg-accent px-5 font-semibold text-on-accent">{d.nav.cta}</a>
+              <a href={PROFILE_URL} tabIndex={open ? 0 : -1} className="inline-flex h-11 items-center rounded-xl border border-line-strong px-5 font-semibold">{d.nav.profile}</a>
+              <a href={d.nav.switchHref} tabIndex={open ? 0 : -1} hrefLang={other} lang={other} className="inline-flex h-11 items-center rounded-xl border border-line px-4 font-mono text-sm text-fg-2">{d.nav.switchText}</a>
+            </li>
+            <li className="mt-2 px-3 sm:hidden"><ThemeToggle label={d.nav.themeToggle} names={d.nav.theme} /></li>
+          </ul>
+        </div>
       </div>
     </header>
   );

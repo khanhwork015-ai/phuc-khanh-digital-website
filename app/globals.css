@@ -188,6 +188,12 @@ html:not(.scene-on) .hero-poster { position: absolute; right: 2rem; top: 50%; wi
 /* Chữ hero mờ dần khi bắt đầu cuộn: nhường sân khấu cho chương kế. */
 .story .chapter-hero .hero-copy > :not(.bridge) { opacity: calc(1 - max(0, var(--p, 0) - 0.6) * 3); }
 
+/* Mobile menu mở/đóng mượt bằng grid-template-rows + translate + opacity */
+.site-menu { display: grid; grid-template-rows: 0fr; opacity: 0; pointer-events: none; transition: grid-template-rows 0.34s var(--ease-out), opacity 0.25s ease; }
+.site-menu.is-open { grid-template-rows: 1fr; opacity: 1; pointer-events: auto; }
+.site-menu-inner { transform: translateY(-10px); transition: transform 0.34s var(--ease-out); }
+.site-menu.is-open .site-menu-inner { transform: translateY(0); }
+
 /* FAQ accordion: mở/đóng bằng grid-template-rows (mượt, không cần đo chiều cao). */
 .faq-a { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.5s var(--ease-out), opacity 0.4s ease; }
 .faq-item.is-open .faq-a { grid-template-rows: 1fr; opacity: 1; }
